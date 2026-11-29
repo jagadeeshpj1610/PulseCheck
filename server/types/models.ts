@@ -21,3 +21,14 @@ export interface Monitor {
     created_at: Date;
     updated_at: Date;
 }
+
+export type CreateMonitorInput =
+    Pick<Monitor, "name" | "url"> &
+    Partial<Pick<Monitor,
+        "method" |
+        "interval_seconds" |
+        "timeout_seconds" |
+        "expected_status_code"
+    >>;
+
+export type UpdateMonitorInput = Partial<CreateMonitorInput>;
