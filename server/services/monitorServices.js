@@ -1,3 +1,4 @@
+const { use } = require('react')
 const { pool } = require('../config/dbConnection')
 
 const createMonitor = async (userId, data) => {
@@ -13,4 +14,11 @@ const createMonitor = async (userId, data) => {
     return result.rows[0]
 }
 
-module.exports = { createMonitor }
+const listMonitors = async (userId) => {
+    const result = await pool.query(
+        `SELECT * FROM WHERE user_id = $1 ORDER BY created_at DESC`, [userId]
+    )
+    return result.rows
+}
+
+module.exports = { createMonitor, listMonitors }
