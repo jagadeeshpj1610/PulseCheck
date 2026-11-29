@@ -1,4 +1,4 @@
-const {createMonitor, listMonitors} = require('../services/monitorServices')
+const { createMonitor, listMonitors, getMonitorById } = require('../services/monitorServices')
 
 const create = async (req, res) => {
     try {
@@ -15,15 +15,29 @@ const create = async (req, res) => {
     }
 }
 
-const list = async(req, res) => {
+const list = async (req, res) => {
     try {
         const monitors = await listMonitors(req.user.id)
-        return res.status(200).json({success : true, data : monitors})
+        return res.status(200).json({ success: true, data: monitors })
     } catch (error) {
         console.log("list monitors failed", error.message);
-        return res.status(500).json({success:false, message : "something went wrong"})
-        
+        return res.status(500).json({ success: false, message: "something went wrong" })
+
     }
 }
 
-module.exports = { create, list }
+const getOneMonitor = async (req, res) => {
+    try {
+        const id = req.params.id
+        const specificMonitor = await getMonitorById(id, req.user.id)
+        if (!specificMonitor) {
+            return res.status(404).json({success : false, message:"monitor not found"})
+        }
+        return res.status(200).json({success : true, data : specificMonitor})
+    } catch (error) {
+        console.log("get monitor failed:", error.message);
+        return res.status(500).json({success:false, message : "get monitor failed"})
+    }
+}
+
+module.exports = { create, list , getOneMonitor}

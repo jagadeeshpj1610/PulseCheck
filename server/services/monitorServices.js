@@ -22,7 +22,7 @@ const listMonitors = async (userId) => {
 
 const getMonitorById = async (monitorId, userId) => {
     const result = await pool.query(
-        `SELECT * FROM WHERE id =$ 1 AND user_id = $2`, [monitorId, userId]
+        `SELECT * FROM monitors WHERE id = $1 AND user_id = $2`, [monitorId, userId]
     )
     return result.rows[0]
 }
