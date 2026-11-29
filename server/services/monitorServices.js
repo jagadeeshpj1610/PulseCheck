@@ -27,4 +27,22 @@ const getMonitorById = async (monitorId, userId) => {
     return result.rows[0]
 }
 
-module.exports = { createMonitor, listMonitors, getMonitorById }
+const updateMonitor = async (userId, monitorId, data) => {
+    const { name, url, method, interval_seconds, timeout_seconds, expected_status_code } = data;
+    const modifiedMonitor = await pool.query(
+        `UPDATE monitors
+         SET name = COLLESCE($3),
+          url = COLLESCSE($4),
+          method = COLLESCE($5),
+          interval_seconds = COLLESCE($6)
+          expected_status_code = COLLESCSE($7),
+          updated_at = NOW()
+        WHERE id = $1 AND user_id = $2
+        RETURNING *
+        `, [monitorId, userId, name, url, method, interval_seconds, timeout_seconds, expected_status_code]
+    )
+    return modifiedMonitor.rows[0];
+}
+
+
+module.exports = { createMonitor, listMonitors, getMonitorById, updateMonitor }
