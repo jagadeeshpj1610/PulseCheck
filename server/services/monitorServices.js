@@ -20,4 +20,11 @@ const listMonitors = async (userId) => {
     return result.rows
 }
 
-module.exports = { createMonitor, listMonitors }
+const getMonitorById = async (monitorId, userId) => {
+    const result = await pool.query(
+        `SELECT * FROM WHERE id =$ 1 AND user_id = $2`, [monitorId, userId]
+    )
+    return result.rows[0]
+}
+
+module.exports = { createMonitor, listMonitors, getMonitorById }
