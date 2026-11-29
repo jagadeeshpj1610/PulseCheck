@@ -42,8 +42,6 @@ const getOneMonitor = async (req, res) => {
 
 const updateTheMonitor = async (req, res) => {
     try {
-        console.log(req.body);
-        
         const { name, url, method, interval_seconds, timeout_seconds, expected_status_code } = req.body || {}
         const monitor = await updateMonitor(req.user.id, req.params.id, { name, url, method, interval_seconds, timeout_seconds, expected_status_code })
         if (!monitor) {
