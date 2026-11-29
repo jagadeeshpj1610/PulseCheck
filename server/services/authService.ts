@@ -132,4 +132,27 @@ const registerUser = async (name: string, email: string, password: string): Prom
     }
 }
 
-export { registerUser }
+const loginUser = async (email:string, password:string): Promise<SafeUser>  => {
+    try {
+        const result = await pool.query<User>(
+            `SELECT id, name, email, password_hash, created_at, updated_at FROM users WHERE email = $1`, [email] 
+        )
+        const user = result.rowCount[0]
+        if (!user) {
+            const err: HttpError = new Error("Invalid email or password")
+            err.statusCode = 401;
+            throw err
+        }
+        const isValid = await bcrypt.compare(password, user.password_hash)
+        if (!isValid) {
+            const err:HttpError =  new Error("Invalid email or password")
+            throw err
+        }
+        const {password_hash, ...safeUser} = user
+        return safeUser
+    } catch (error) {
+        
+    }
+}
+
+export { registerUser, loginUser }
