@@ -1,4 +1,4 @@
-const { createMonitor, listMonitors, getMonitorById, updateMonitor } = require('../services/monitorServices')
+const { createMonitor, listMonitors, getMonitorById, updateMonitor, deleteMonitor } = require('../services/monitorServices')
 
 const create = async (req, res) => {
     try {
@@ -56,4 +56,17 @@ const updateTheMonitor = async (req, res) => {
     }
 }
 
-module.exports = { create, list, getOneMonitor, updateTheMonitor }
+const deleteTheMonitor = async(req, res) => {
+    try {
+        const deleted = await deleteMonitor(req.user.id, req.params.id)
+        if (!deleted) {
+            return res.status(404).json({success : false, message:"monitor not found"})
+        }
+        return res.status(200).json({success:true, message:"Monitor deleted successfully"})
+    } catch (error) {
+        console.error("monitor delete is failed:", error.message);
+        return res.status(500).json({success:false, message:"monitor delete is failed"})
+    }
+}
+
+module.exports = { create, list, getOneMonitor, updateTheMonitor, deleteTheMonitor }

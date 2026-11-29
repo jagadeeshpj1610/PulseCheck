@@ -45,5 +45,10 @@ const updateMonitor = async (userId, monitorId, data) => {
     return result.rows[0]
 }
 
+const deleteMonitor = async(userId, monitorId) => {
+    const result = await pool.query(`DELETE FROM monitors WHERE id = $1 AND user_id = $2 RETURNING id`, [monitorId, userId])
+    return result.rows[0]
+}
 
-module.exports = { createMonitor, listMonitors, getMonitorById, updateMonitor }
+
+module.exports = { createMonitor, listMonitors, getMonitorById, updateMonitor , deleteMonitor}
