@@ -155,4 +155,17 @@ const loginUser = async (email:string, password:string): Promise<SafeUser>  => {
     }
 }
 
-export { registerUser, loginUser }
+const getUserById = async (id: string): Promise<SafeUser> => {
+    const result = await pool.query<SafeUser>(
+        'SELECT id, name, email, created_at, updated_at FROM users WHERE id = $1',
+        [id]
+    )
+    if (result.rows.length === 0) {
+        const err: HttpError = new Error('User not found')
+        err.statusCode = 404
+        throw err
+    }
+    return result.rows[0]
+}
+
+export { registerUser, loginUser, getUserById }
