@@ -1,4 +1,3 @@
-const { retry } = require('puppeteer-core/lib/third_party/rxjs/rxjs.js')
 const {createMonitor, listMonitors} = require('../services/monitorServices')
 
 const create = async (req, res) => {
