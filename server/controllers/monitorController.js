@@ -1,4 +1,5 @@
-const {createMonitor} = require('../services/monitorServices')
+const { retry } = require('puppeteer-core/lib/third_party/rxjs/rxjs.js')
+const {createMonitor, listMonitors} = require('../services/monitorServices')
 
 const create = async (req, res) => {
     try {
@@ -15,4 +16,15 @@ const create = async (req, res) => {
     }
 }
 
-module.exports = { create }
+const list = async(req, res) => {
+    try {
+        const monitors = await listMonitors(req.user.id)
+        return res.status(200).json({success : true, data : monitors})
+    } catch (error) {
+        console.log("list monitors failed", error.message);
+        return res.status(500).json({success:false, message : "something went wrong"})
+        
+    }
+}
+
+module.exports = { create, list }
