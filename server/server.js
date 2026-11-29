@@ -3,6 +3,7 @@ const cors = require('cors')
 const config = require('./config/index.js')
 const { testConnection } = require('./config/dbConnection.js')
 const authRoutes = require('./routes/authRoutes.js')
+const monitorRoutes = require('./routes/monitorRoutes.js')
 
 
 const app = express()
@@ -35,6 +36,7 @@ app.get('/health', async (req, res) => {
 })
 
 app.use('/auth/', authRoutes)
+app.use('/monitors', monitorRoutes)
 
 app.use((req, res) => {
     res.status(404).json({ success: false, message: 'Route not found' })

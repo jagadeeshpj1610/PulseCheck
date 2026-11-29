@@ -1,0 +1,54 @@
+const { pool } = require('../config/dbConnection')
+
+const createMonitor = async (userId, data) => {
+    const { name, url, method, interval_seconds, timeout_seconds, expected_status_code } = data
+
+    const result = await pool.query(
+        `INSERT INTO monitors (user_id, name, url, method, interval_seconds, timeout_seconds, expected_status_code)
+         VALUES ($1, $2, $3, COALESCE($4, 'GET'), COALESCE($5, 300), COALESCE($6, 10), COALESCE($7, 200))
+         RETURNING *`,
+        [userId, name, url, method, interval_seconds, timeout_seconds, expected_status_code]
+    )
+
+    return result.rows[0]
+}
+
+const listMonitors = async (userId) => {
+    const result = await pool.query(
+        `SELECT * FROM monitors WHERE user_id = $1 ORDER BY created_at DESC`, [userId]
+    )
+    return result.rows
+}
+
+const getMonitorById = async (monitorId, userId) => {
+    const result = await pool.query(
+        `SELECT * FROM monitors WHERE id = $1 AND user_id = $2`, [monitorId, userId]
+    )
+    return result.rows[0]
+}
+
+const updateMonitor = async (userId, monitorId, data) => {
+    const { name, url, method, interval_seconds, timeout_seconds, expected_status_code } = data;
+    const result = await pool.query(
+        `UPDATE monitors
+     SET name = COALESCE($3, name),
+         url = COALESCE($4, url),
+         method = COALESCE($5, method),
+         interval_seconds = COALESCE($6, interval_seconds),
+         timeout_seconds = COALESCE($7, timeout_seconds),
+         expected_status_code = COALESCE($8, expected_status_code),
+         updated_at = now()
+     WHERE id = $1 AND user_id = $2
+     RETURNING *`,
+        [monitorId, userId, name, url, method, interval_seconds, timeout_seconds, expected_status_code]
+    )
+    return result.rows[0]
+}
+
+const deleteMonitor = async(userId, monitorId) => {
+    const result = await pool.query(`DELETE FROM monitors WHERE id = $1 AND user_id = $2 RETURNING id`, [monitorId, userId])
+    return result.rows[0]
+}
+
+
+module.exports = { createMonitor, listMonitors, getMonitorById, updateMonitor , deleteMonitor}
