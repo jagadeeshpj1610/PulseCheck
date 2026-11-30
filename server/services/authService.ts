@@ -137,7 +137,7 @@ const loginUser = async (email:string, password:string): Promise<SafeUser>  => {
         const result = await pool.query<User>(
             `SELECT id, name, email, password_hash, created_at, updated_at FROM users WHERE email = $1`, [email] 
         )
-        const user = result.rowCount[0]
+        const user = result.rows[0]
         if (!user) {
             const err: HttpError = new Error("Invalid email or password")
             err.statusCode = 401;

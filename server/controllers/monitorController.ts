@@ -103,7 +103,7 @@ const list = async (req: Request, res: Response): Promise<void> => {
 const getOneMonitor = async (req: Request, res: Response): Promise<void> => {
     try {
         const id = req.params.id as string
-        const monitor = await getMonitorById(req.user!.id, id)
+        const monitor = await getMonitorById(id, req.user!.id)
         if (!monitor) {
             res.status(404).json({ success: false, message: 'Monitor not found' })
             return
