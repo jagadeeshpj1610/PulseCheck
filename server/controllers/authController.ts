@@ -90,10 +90,10 @@
 // module.exports = { register, login, getCurrentUser }
 
 import { Request, Response } from 'express'
-import jwt from 'jsonwebtoken'
+import jwt, { SignOptions } from 'jsonwebtoken'
 import config from '../config'
-import { registerUser } from '../services/authService'
-import { error } from 'node:console'
+import { loginUser, registerUser } from '../services/authService'
+import { use } from '../routes/authRoutes'
 
 const register = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -124,4 +124,28 @@ const register = async (req: Request, res: Response): Promise<void> => {
     }
 }
 
-export { register }
+const login = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const { email, password } = req.body;
+        const normalizedEmail = email.trim().toLowerCase()
+        const user = await loginUser(normalizedEmail, password)
+
+        const token = jwt.sign(
+            { id: user.id },
+            config.JWT_SECRET as string,
+            { expiresIn: config.JWT_SECRET as SignOptions['expiresIn'] }
+        )
+
+        res.status(200).json({ success: true, message: "User logged in successfully", token: token, data: user })
+    } catch (error) {
+        const e = error as Error & { statusCode?: number }
+        if (e.statusCode) {
+            res.status(e.statusCode).json({ success: false, message: e.message })
+            return
+        }
+        console.error('Login failed:', e.message)
+        res.status(500).json({ success: false, message: 'Something went wrong' })
+    }
+}
+
+export { register, login }
