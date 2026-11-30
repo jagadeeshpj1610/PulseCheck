@@ -92,8 +92,7 @@
 import { Request, Response } from 'express'
 import jwt, { SignOptions } from 'jsonwebtoken'
 import config from '../config'
-import { loginUser, registerUser } from '../services/authService'
-import { use } from '../routes/authRoutes'
+import { getUserById, loginUser, registerUser } from '../services/authService'
 
 const register = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -148,4 +147,25 @@ const login = async (req: Request, res: Response): Promise<void> => {
     }
 }
 
-export { register, login }
+const getCurrentUser = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const user = await getUserById(req.user!.id)
+        res.status(200).json({
+            success: true,
+            message: "Authenticated user",
+            user
+        });
+    } catch (error) {
+        const e = error as Error & { statusCode?: number }
+        if (e.statusCode) {
+            res.status(e.statusCode).json({ success: false, message: e.message })
+            return
+        }
+        console.error('Get Current User Failed:', e.message)
+        res.status(500).json({ success: false, message: 'Something went wrong' })
+    }
+};
+
+
+
+export { register, login, getCurrentUser }
