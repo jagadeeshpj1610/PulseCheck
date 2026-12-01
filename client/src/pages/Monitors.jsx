@@ -274,6 +274,7 @@ const Monitors = () => {
             {isModalOpen && (
                 <MonitorModal
                     onClose={() => setIsModalOpen(false)}
+                    onSucess={fetchMonitors}
                 />
             )}
         </div>

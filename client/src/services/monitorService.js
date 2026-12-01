@@ -21,12 +21,12 @@ const toggleMonitorStatus = async(id, isActive) => {
 }
 
 const createMonitor = async(monitorData) => {
-    const response = await api.post('/monitors', {monitorData})
+    const response = await api.post('/monitors', monitorData)
     return response.data
 }
 
 const updateMonitor = async(id, monitorData) => {
-    const response = await api.put(`/monitors/${id}`, {monitorData})
+    const response = await api.put(`/monitors/${id}`, monitorData)
     return response.data
 }
 

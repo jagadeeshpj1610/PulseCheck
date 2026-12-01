@@ -1,7 +1,9 @@
 import { X } from "lucide-react";
 import { useState } from "react";
+import { createMonitor } from "../services/monitorService"
+import toast from "react-hot-toast"
 
-const MonitorModal = ({ onClose }) => {
+const MonitorModal = ({ onClose, onSucess }) => {
     const [formData, setFormData] = useState({
         name: "",
         url: "",
@@ -10,14 +12,50 @@ const MonitorModal = ({ onClose }) => {
         timeout_seconds: 10,
         expected_status_code: 200
     })
+    const [submitting, setSubmitting] = useState(false)
 
     const handleChange = (e) => {
-        e.preventDefault()
         const { name, value } = e.target
         setFormData((prev) => ({
             ...prev, [name]: value
         }))
     }
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+
+        if (submitting) return
+
+        const payload = {
+            ...formData,
+            name: formData.name.trim(),
+            url: formData.url.trim(),
+            interval_seconds: Number(formData.interval_seconds),
+            timeout_seconds: Number(formData.timeout_seconds),
+            expected_status_code: Number(formData.expected_status_code)
+        }
+
+        setSubmitting(true)
+
+        try {
+            console.log(payload);
+            
+            await createMonitor(payload)
+
+            toast.success("Monitor created successfully")
+
+            onClose()
+            onSucess()
+
+        } catch (error) {
+            toast.error(
+                error.response?.data?.message ||
+                "Failed to create monitor"
+            )
+        } finally {
+            setSubmitting(false)
+        }
+    }
+
     const inputClass = "w-full rounded-lg border border-neutral-700 bg-[#101010] px-4 py-3 text-sm outline-none focus:border-violet-400 transition-colors"
 
     const labelClass = "block text-sm font-medium text-neutral-300 mb-2"
@@ -47,7 +85,7 @@ const MonitorModal = ({ onClose }) => {
                     </button>
                 </div>
 
-                <form className="p-6 space-y-5"  noValidate>
+                <form className="p-6 space-y-5" onClick={handleSubmit} noValidate>
 
                     <div>
                         <label htmlFor="name" className={labelClass}>
@@ -160,12 +198,12 @@ const MonitorModal = ({ onClose }) => {
                         >
                             Cancel
                         </button>
-
                         <button
                             type="submit"
-                            className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-neutral-200 cursor-pointer"
+                            disabled={submitting}
+                            className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-neutral-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            Create monitor
+                            {submitting ? "Creating..." : "Create monitor"}
                         </button>
 
                     </div>
