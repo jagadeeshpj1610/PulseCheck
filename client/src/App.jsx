@@ -4,6 +4,8 @@ import Dashboard from './pages/Dashboard'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import ProtectedRoute from "./components/ProtectedRoute"
 import { Toaster } from "react-hot-toast"
+import DashboardLayout from "./layouts/DashBoardLayout"
+import Monitors from "./pages/Monitors"
 
 const App = () => {
   return (
@@ -11,7 +13,16 @@ const App = () => {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route
+          element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/monitors" element={<Monitors />} />
+        </Route>
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
       <Toaster
