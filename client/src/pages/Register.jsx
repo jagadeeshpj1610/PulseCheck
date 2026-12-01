@@ -3,6 +3,7 @@ import { registerUser } from "../services/authService";
 import { Link } from "react-router-dom";
 import AuthLayout from "../layouts/AuthLayout"
 import { Eye, EyeOff } from "lucide-react"
+import toast from "react-hot-toast"
 
 const Register = () => {
     const [email, setEmail] = useState("")
@@ -15,33 +16,82 @@ const Register = () => {
     const [fieldErrors, setFieldErrors] = useState([])
     const [showPassword, setShowPassword] = useState(false)
     const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+    const [validationStarted, setValidationStarted] = useState(false)
 
-    const validation = (errors) => {
-        if (!name.trim() || !email.trim() || !password) {
-            errors.push("All fields are required")
+    const validation = (name, email, password, confirmPassword) => {
+        const errors = []
+
+        if (!name.trim()) {
+            errors.push("Name is required")
         }
+
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-            errors.push("Enter a Valid email address")
+            errors.push("Enter a valid email address")
         }
-        if (password !== confirmPassword) {
-            errors.push("Password do not match")
-        }
+
         if (password.length < 8 || password.length > 72) {
-            errors.push("Password must be atleast 8 characters")
+            errors.push("Password must be between 8 and 72 characters")
         }
-        if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+
+        if (!/[a-z]/.test(password) ||
+            !/[A-Z]/.test(password) ||
+            !/[0-9]/.test(password)) {
             errors.push("Password must include uppercase, lowercase and a number")
+        }
+
+        if (!confirmPassword) {
+            errors.push("Confirm your password")
+        } else if (password !== confirmPassword) {
+            errors.push("Passwords do not match")
+        }
+
+        return errors
+    }
+
+    const handleNameChange = (e) => {
+        const value = e.target.value
+        setName(value)
+
+        if (validationStarted) {
+            setFieldErrors(validation(value, email, password, confirmPassword))
+        }
+    }
+
+    const handleEmailChange = (e) => {
+        const value = e.target.value
+        setEmail(value)
+
+        if (validationStarted) {
+            setFieldErrors(validation(name, value, password, confirmPassword))
+        }
+    }
+
+    const handlePasswordChange = (e) => {
+        const value = e.target.value
+        setPassword(value)
+
+        if (validationStarted) {
+            setFieldErrors(validation(name, email, value, confirmPassword))
+        }
+    }
+
+    const handleConfirmPasswordChange = (e) => {
+        const value = e.target.value
+        setConfirmPassword(value)
+
+        if (validationStarted) {
+            setFieldErrors(validation(name, email, password, value))
         }
     }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        setErr("")
-        setSuccess("")
+
         setFieldErrors([])
 
-        const errors = []
-        validation(errors)
+        setValidationStarted(true)
+
+        const errors = validation(name, email, password, confirmPassword)
         if (errors.length > 0) {
             setFieldErrors(errors)
             return
@@ -50,11 +100,16 @@ const Register = () => {
         setSubmitting(true)
         try {
             await registerUser(name, email, password)
-            setSuccess("Account created. You can now log in")
+
+            toast.success("Account created. You can now sign in.")
+
         } catch (error) {
-            console.error(error)
-            setErr(error.response?.data?.message || "Something went wrong")
+            toast.error(
+                error.response?.data?.message || "Something went wrong"
+            )
+
             setFieldErrors(error.response?.data?.errors || [])
+
         } finally {
             setSubmitting(false)
         }
@@ -82,7 +137,7 @@ const Register = () => {
                             value={name}
                             placeholder="Enter your name"
                             autoComplete="name"
-                            onChange={(e) => setName(e.target.value)}
+                            onChange={handleNameChange}
                             className="w-full rounded-lg border border-neutral-700 bg-[#191919] px-4 py-3 text-sm outline-none focus:border-violet-400 transition-colors"
                         />
                     </div>
@@ -97,7 +152,7 @@ const Register = () => {
                             value={email}
                             placeholder="you@example.com"
                             autoComplete="email"
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={handleEmailChange}
                             className="w-full rounded-lg border border-neutral-700 bg-[#191919] px-4 py-3 text-sm outline-none focus:border-violet-400 transition-colors"
                         />
                     </div>
@@ -113,7 +168,7 @@ const Register = () => {
                                 value={password}
                                 placeholder="Enter your password"
                                 autoComplete="new-password"
-                                onChange={(e) => setPassword(e.target.value)}
+                                onChange={handlePasswordChange}
                                 className="w-full rounded-lg border border-neutral-700 bg-[#191919] px-4 py-3 pr-12 text-sm outline-none focus:border-violet-400 transition-colors"
                             />
 
@@ -139,7 +194,7 @@ const Register = () => {
                                 value={confirmPassword}
                                 placeholder="Confirm your password"
                                 autoComplete="new-password"
-                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                onChange={handleConfirmPasswordChange}
                                 className="w-full rounded-lg border border-neutral-700 bg-[#191919] px-4 py-3 pr-12 text-sm outline-none focus:border-violet-400 transition-colors"
                             />
 
