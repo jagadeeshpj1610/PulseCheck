@@ -65,28 +65,27 @@ const validateUpdateMonitor = (req: Request, res: Response, next: NextFunction):
                 validUrl = false
             }
         }
-
-        if (!validUrl) errors.push('URL must be a valid http or https address (max 2048 characters)')
-
-        if (method !== undefined && !['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD'].includes(method)) {
-            errors.push('Method must be one of GET, POST, PUT, PATCH, DELETE, HEAD')
-        }
-        if (interval_seconds !== undefined && (!Number.isInteger(interval_seconds) || interval_seconds < 60)) {
-            errors.push('Interval must be a whole number of at least 60 seconds')
-        }
-        if (timeout_seconds !== undefined && (!Number.isInteger(timeout_seconds) || timeout_seconds < 1 || timeout_seconds > 60)) {
-            errors.push('Timeout must be a whole number from 1 to 60 seconds')
-        }
-        if (expected_status_code !== undefined && (!Number.isInteger(expected_status_code) || expected_status_code < 100 || expected_status_code > 599)) {
-            errors.push('Expected status code must be a whole number from 100 to 599')
-        }
-        if (errors.length > 0) {
-            res.status(400).json({ success: false, message: "Validation failed", errors });
-            return;
-        }
-        next();
     }
 
+    if (!validUrl) errors.push('URL must be a valid http or https address (max 2048 characters)')
+
+    if (method !== undefined && !['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD'].includes(method)) {
+        errors.push('Method must be one of GET, POST, PUT, PATCH, DELETE, HEAD')
+    }
+    if (interval_seconds !== undefined && (!Number.isInteger(interval_seconds) || interval_seconds < 60)) {
+        errors.push('Interval must be a whole number of at least 60 seconds')
+    }
+    if (timeout_seconds !== undefined && (!Number.isInteger(timeout_seconds) || timeout_seconds < 1 || timeout_seconds > 60)) {
+        errors.push('Timeout must be a whole number from 1 to 60 seconds')
+    }
+    if (expected_status_code !== undefined && (!Number.isInteger(expected_status_code) || expected_status_code < 100 || expected_status_code > 599)) {
+        errors.push('Expected status code must be a whole number from 100 to 599')
+    }
+    if (errors.length > 0) {
+        res.status(400).json({ success: false, message: "Validation failed", errors });
+        return;
+    }
+    next();
 }
 
-export  { validateMonitorId, validateCreateMonitor, validateUpdateMonitor }
+export { validateMonitorId, validateCreateMonitor, validateUpdateMonitor }
