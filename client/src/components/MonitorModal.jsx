@@ -1,6 +1,26 @@
 import { X } from "lucide-react";
+import { useState } from "react";
 
 const MonitorModal = ({ onClose }) => {
+    const [formData, setFormData] = useState({
+        name: "",
+        url: "",
+        method: "GET",
+        interval_seconds: 60,
+        timeout_seconds: 10,
+        expected_status_code: 200
+    })
+
+    const handleChange = (e) => {
+        e.preventDefault()
+        const { name, value } = e.target
+        setFormData((prev) => ({
+            ...prev, [name]: value
+        }))
+    }
+    const inputClass = "w-full rounded-lg border border-neutral-700 bg-[#101010] px-4 py-3 text-sm outline-none focus:border-violet-400 transition-colors"
+
+    const labelClass = "block text-sm font-medium text-neutral-300 mb-2"
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
 
@@ -27,9 +47,130 @@ const MonitorModal = ({ onClose }) => {
                     </button>
                 </div>
 
-                <div className="p-6">
-                    {/* Form */}
-                </div>
+                <form className="p-6 space-y-5"  noValidate>
+
+                    <div>
+                        <label htmlFor="name" className={labelClass}>
+                            Monitor name
+                        </label>
+
+                        <input
+                            id="name"
+                            type="text"
+                            name="name"
+                            value={formData.name}
+                            onChange={handleChange}
+                            placeholder="Production API"
+                            className={inputClass}
+                        />
+                    </div>
+
+                    <div>
+                        <label htmlFor="url" className={labelClass}>
+                            Endpoint URL
+                        </label>
+
+                        <input
+                            id="url"
+                            type="url"
+                            name="url"
+                            value={formData.url}
+                            onChange={handleChange}
+                            placeholder="https://api.example.com/health"
+                            className={inputClass}
+                        />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                        <div>
+                            <label htmlFor="method" className={labelClass}>
+                                HTTP method
+                            </label>
+
+                            <select
+                                id="method"
+                                name="method"
+                                value={formData.method}
+                                onChange={handleChange}
+                                className={inputClass}
+                            >
+                                <option value="GET">GET</option>
+                                <option value="HEAD">HEAD</option>
+                                <option value="PUT">PUT</option>
+                                <option value="POST">POST</option>
+                                <option value="PATCH">PATCH</option>
+                                <option value="DELETE">DELETE</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label htmlFor="expected_status_code" className={labelClass}>
+                                Expected status code
+                            </label>
+
+                            <input
+                                id="expected_status_code"
+                                type="number"
+                                name="expected_status_code"
+                                value={formData.expected_status_code}
+                                onChange={handleChange}
+                                className={inputClass}
+                            />
+                        </div>
+
+                        <div>
+                            <label htmlFor="interval_seconds" className={labelClass}>
+                                Check interval (seconds)
+                            </label>
+
+                            <input
+                                id="interval_seconds"
+                                type="number"
+                                name="interval_seconds"
+                                value={formData.interval_seconds}
+                                onChange={handleChange}
+                                className={inputClass}
+                            />
+                        </div>
+
+                        <div>
+                            <label htmlFor="timeout_seconds" className={labelClass}>
+                                Timeout (seconds)
+                            </label>
+
+                            <input
+                                id="timeout_seconds"
+                                type="number"
+                                name="timeout_seconds"
+                                value={formData.timeout_seconds}
+                                onChange={handleChange}
+                                className={inputClass}
+                            />
+                        </div>
+
+                    </div>
+
+                    <div className="flex justify-end gap-3 pt-5 border-t border-[#303030]">
+
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="rounded-lg border border-neutral-700 px-4 py-2.5 text-sm hover:bg-neutral-800 cursor-pointer"
+                        >
+                            Cancel
+                        </button>
+
+                        <button
+                            type="submit"
+                            className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-neutral-200 cursor-pointer"
+                        >
+                            Create monitor
+                        </button>
+
+                    </div>
+
+                </form>
 
             </div>
         </div>
