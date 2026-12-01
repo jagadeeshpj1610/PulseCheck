@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { createMonitor } from "../services/monitorService"
 import toast from "react-hot-toast"
+import { validateMonitor } from "../validations/monitorValidation"
 
 const MonitorModal = ({ onClose, onSucess }) => {
     const [formData, setFormData] = useState({
@@ -13,17 +14,35 @@ const MonitorModal = ({ onClose, onSucess }) => {
         expected_status_code: 200
     })
     const [submitting, setSubmitting] = useState(false)
+    const [fieldErrors, setFieldErrors] = useState([])
+    const [validationStarted, setValidationStarted] = useState(false)
 
     const handleChange = (e) => {
         const { name, value } = e.target
-        setFormData((prev) => ({
-            ...prev, [name]: value
-        }))
+
+        const updatedData = {
+            ...formData,
+            [name]: value
+        }
+
+        setFormData(updatedData)
+
+        if (validationStarted) {
+            setFieldErrors(validateMonitor(updatedData))
+        }
     }
     const handleSubmit = async (e) => {
         e.preventDefault()
 
         if (submitting) return
+
+        setValidationStarted(true)
+
+        const errors = validateMonitor(formData)
+
+        setFieldErrors(errors)
+
+        if (errors.length > 0) return
 
         const payload = {
             ...formData,
@@ -38,7 +57,7 @@ const MonitorModal = ({ onClose, onSucess }) => {
 
         try {
             console.log(payload);
-            
+
             await createMonitor(payload)
 
             toast.success("Monitor created successfully")
