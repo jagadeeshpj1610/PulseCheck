@@ -2,11 +2,13 @@ import { useState, useEffect } from "react";
 import { getMonitors } from "../services/monitorService";
 import toast from "react-hot-toast";
 import { Activity, PlayCircle, PauseCircle, Plus, Pencil, Trash2, Play, Pause, LoaderCircle, CircleAlert, RefreshCw } from "lucide-react"
+import MonitorModal from "../components/MonitorModal";
 
 const Monitors = () => {
     const [monitors, setMonitors] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
+    const [isModalOpen, setIsModalOpen] = useState(false)
 
     const fetchMonitors = async () => {
         setLoading(true)
@@ -71,7 +73,7 @@ const Monitors = () => {
                     type="button"
                     className="flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-neutral-200 transition-colors cursor-pointer"
                 >
-                    <Plus size={18} />
+                    <Plus size={18} onClick={() => setIsModalOpen(true)} />
                     Add monitor
                 </button>
             </div>
@@ -269,6 +271,11 @@ const Monitors = () => {
                 )}
 
             </div>
+            {isModalOpen && (
+                <MonitorModal
+                    onClose={() => setIsModalOpen(false)}
+                />
+            )}
         </div>
     )
 }
