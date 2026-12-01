@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { getMonitors } from "../services/monitorService";
 import toast from "react-hot-toast";
-import { Activity, PlayCircle, PauseCircle, Plus } from "lucide-react"
+import { Activity, PlayCircle, PauseCircle, Plus, Pencil, Trash2, Play, Pause } from "lucide-react"
 
 const Monitors = () => {
     const [monitors, setMonitors] = useState([])
@@ -97,6 +97,120 @@ const Monitors = () => {
                         </p>
                     </div>
                 ))}
+            </div>
+            <div className="rounded-xl border border-[#303030] bg-[#191919] overflow-hidden">
+
+                <div className="px-5 py-4 border-b border-[#303030]">
+                    <h2 className="text-lg font-semibold">
+                        All monitors
+                    </h2>
+                </div>
+
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                        <thead className="bg-[#171717] text-neutral-400">
+                            <tr>
+                                {["Monitor", "Method", "Interval", "Status", "Actions"].map(
+                                    (heading) => (
+                                        <th
+                                            key={heading}
+                                            className="px-5 py-4 font-medium"
+                                        >
+                                            {heading}
+                                        </th>
+                                    )
+                                )}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {monitors.map((monitor) => (
+                                <tr
+                                    key={monitor.id}
+                                    className="border-t border-[#303030] hover:bg-[#202020] transition-colors"
+                                >
+                                    <td className="px-5 py-4">
+                                        <p className="font-medium text-white">
+                                            {monitor.name}
+                                        </p>
+
+                                        <p className="text-xs text-neutral-400 mt-1 max-w-xs truncate">
+                                            {monitor.url}
+                                        </p>
+                                    </td>
+
+                                    <td className="px-5 py-4">
+                                        {monitor.method}
+                                    </td>
+
+                                    <td className="px-5 py-4 text-neutral-400">
+                                        {monitor.interval_seconds}
+                                    </td>
+
+                                    <td className="px-5 py-4">
+                                        <div className="flex items-center gap-2">
+                                            <span
+                                                className={`w-2 h-2 rounded-full ${monitor.is_active
+                                                    ? "bg-green-400"
+                                                    : "bg-neutral-500"
+                                                    }`}
+                                            />
+
+                                            <span
+                                                className={`text-sm font-medium ${monitor.is_active
+                                                    ? "text-green-400"
+                                                    : "text-neutral-400"
+                                                    }`}
+                                            >
+                                                {monitor.is_active ? "Active" : "Paused"}
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td className="px-5 py-4">
+                                        <td className="px-5 py-4">
+                                            <div className="flex items-center gap-2">
+
+                                                <button
+                                                    type="button"
+                                                    title={monitor.is_active ? "Pause monitor" : "Resume monitor"}
+                                                    aria-label={monitor.is_active ? "Pause monitor" : "Resume monitor"}
+                                                    className="p-2 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-white transition-colors cursor-pointer"
+                                                >
+                                                    {monitor.is_active ? (
+                                                        <Pause size={17} />
+                                                    ) : (
+                                                        <Play size={17} />
+                                                    )}
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    title="Edit monitor"
+                                                    aria-label="Edit monitor"
+                                                    className="p-2 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-violet-400 transition-colors cursor-pointer"
+                                                >
+                                                    <Pencil size={17} />
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    title="Delete monitor"
+                                                    aria-label="Delete monitor"
+                                                    className="p-2 rounded-lg text-neutral-400 hover:bg-red-500/10 hover:text-red-400 transition-colors cursor-pointer"
+                                                >
+                                                    <Trash2 size={17} />
+                                                </button>
+
+                                            </div>
+                                        </td>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+
             </div>
         </div>
     )
