@@ -3,32 +3,53 @@ import { useAuth } from "../context/AuthContext"
 import { Link, useNavigate } from "react-router-dom"
 import AuthLayout from "../layouts/AuthLayout"
 import { Eye, EyeOff } from "lucide-react"
+import toast from "react-hot-toast"
 
 const Login = () => {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
-    const [err, setErr] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [fieldErrors, setFieldErrors] = useState([])
     const [showPassword, setShowPassword] = useState(false)
     const { login } = useAuth()
     const navigate = useNavigate()
 
-    const validation = (errors) => {
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    const validation = (emailValue, passwordValue) => {
+        const errors = []
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue.trim())) {
             errors.push("Enter a valid email address")
         }
-        if (!password) {
+
+        if (!passwordValue) {
             errors.push("Password is required")
+        }
+
+        return errors
+    }
+
+    const handleEmailChange = (e) => {
+        const value = e.target.value
+        setEmail(value)
+
+        if (fieldErrors.length > 0) {
+            setFieldErrors(validation(value, password))
+        }
+    }
+
+    const handlePasswordChange = (e) => {
+        const value = e.target.value
+        setPassword(value)
+
+        if (fieldErrors.length > 0) {
+            setFieldErrors(validation(email, value))
         }
     }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        setErr("")
         setFieldErrors([])
-        const errors = []
-        validation(errors)
+        const errors = validation(email, password)
         if (errors.length > 0) {
             setFieldErrors(errors)
             return
@@ -36,12 +57,18 @@ const Login = () => {
         setSubmitting(true)
         try {
             await login(email, password)
-            console.log("logged in");
+
+            toast.success("Logged in successfully")
+
             navigate("/dashboard", { replace: true })
 
         } catch (error) {
-            setErr(error.response?.data?.message || 'Something went wrong')
+            toast.error(
+                error.response?.data?.message || "Something went wrong"
+            )
+
             setFieldErrors(error.response?.data?.errors || [])
+
         } finally {
             setSubmitting(false)
         }
@@ -57,7 +84,7 @@ const Login = () => {
                         Sign in to your account.
                     </p>
                 </div>
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                     <div className="space-y-2">
                         <label htmlFor="email" className="text-sm font-medium">
                             Email address
@@ -68,7 +95,7 @@ const Login = () => {
                             type="email"
                             value={email}
                             placeholder="you@example.com"
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={handleEmailChange}
                             autoComplete="email"
                             className="w-full rounded-lg border border-neutral-700 bg-[#191919] px-4 py-3 text-sm outline-none focus:border-violet-400 transition-colors"
                         />
@@ -84,7 +111,7 @@ const Login = () => {
                                 type={showPassword ? "text" : "password"}
                                 value={password}
                                 placeholder="Enter your password"
-                                onChange={(e) => setPassword(e.target.value)}
+                                onChange={handlePasswordChange}
                                 autoComplete="current-password"
                                 className="w-full rounded-lg border border-neutral-700 bg-[#191919] px-4 py-3 pr-12 text-sm outline-none focus:border-violet-400 transition-colors"
                             />
@@ -117,20 +144,16 @@ const Login = () => {
                         Create account
                     </Link>
                 </p>
-                {(err || fieldErrors.length > 0) && (
+                {fieldErrors.length > 0 && (
                     <div
                         role="alert"
                         className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400"
                     >
-                        {err && <p>{err}</p>}
-
-                        {fieldErrors.length > 0 && (
-                            <ul className="list-disc pl-4 space-y-1">
-                                {fieldErrors.map((msg) => (
-                                    <li key={msg}>{msg}</li>
-                                ))}
-                            </ul>
-                        )}
+                        <ul className="list-disc pl-4 space-y-1">
+                            {fieldErrors.map((msg) => (
+                                <li key={msg}>{msg}</li>
+                            ))}
+                        </ul>
                     </div>
                 )}
             </div>
