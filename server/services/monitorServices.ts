@@ -105,5 +105,15 @@ const deleteMonitor = async (userId: string, monitorId: string): Promise<Pick<Mo
     return result.rows[0] ?? null
 }
 
+const setMonitorStatus = async(monitorId:string, userId : string, isActive:boolean): Promise<Monitor | undefined> => {
+    const result = await pool.query<Monitor>(
+        `UPDATE monitors
+        SET is_active = $3, updated_at = now()
+        WHERE id = $1 AND user_id = $2
+        RETURNING *`,[monitorId, userId, isActive]
+    )
+    return result.rows[0];
+}
 
-export { createMonitor, listMonitors, getMonitorById, updateMonitor, deleteMonitor }
+
+export { createMonitor, listMonitors, getMonitorById, updateMonitor, deleteMonitor, setMonitorStatus }

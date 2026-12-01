@@ -132,7 +132,7 @@ const login = async (req: Request, res: Response): Promise<void> => {
         const token = jwt.sign(
             { id: user.id },
             config.JWT_SECRET as string,
-            { expiresIn: config.JWT_SECRET as SignOptions['expiresIn'] }
+            { expiresIn: config.JWT_EXPIRES_IN as SignOptions['expiresIn'] }
         )
 
         res.status(200).json({ success: true, message: "User logged in successfully", token: token, data: user })
