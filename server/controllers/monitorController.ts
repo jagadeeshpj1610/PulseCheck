@@ -153,8 +153,9 @@ const updateMonitorStatus = async (req: Request, res: Response): Promise<void> =
         const {is_active} = req.body || {}
         if (typeof is_active !== 'boolean') {
             res.status(400).json({ success : false,  message : "is_active must be true or false"})
-        }
-        const monitor = await setMonitorStatus(req.user!.id, id, is_active)
+            return
+        }   
+        const monitor = await setMonitorStatus(id, req.user!.id,  is_active)
         if (!monitor) {
             res.status(404).json({success:false, message : "Monitor not found"})
             return
@@ -162,8 +163,8 @@ const updateMonitorStatus = async (req: Request, res: Response): Promise<void> =
         res.status(200).json({success : true, message: is_active ? "Monitor enabled" : "Monitor disabled", data : monitor})
     } catch (error) {
         const e = error as Error
-        console.error("update monitor failed:", e.message)
-        res.status(500).json({sucess : false, message : "Something went wrong"})
+        console.error("update monitor status failed:", e.message)
+        res.status(500).json({success : false, message : "Something went wrong"})
     }
 }
 
