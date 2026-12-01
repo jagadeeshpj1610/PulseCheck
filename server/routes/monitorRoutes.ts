@@ -14,13 +14,13 @@ import express from 'express'
 const router = express.Router()
 import { create, list, getOneMonitor, updateTheMonitor, deleteTheMonitor, updateMonitorStatus  } from '../controllers/monitorController'
 import { verifyToken } from '../middleware/authMiddleware'
-import { validateMonitorId, validateCreateMonitor } from '../validators/monitorValidators'
+import { validateMonitorId, validateCreateMonitor, validateUpdateMonitor } from '../validators/monitorValidators'
 import { route } from './authRoutes'
 
 router.post('/', verifyToken, validateCreateMonitor, create)
 router.get('/', verifyToken, validateMonitorId, list)
 router.get('/:id', verifyToken, validateMonitorId, getOneMonitor)
-router.put('/:id', verifyToken, validateMonitorId, updateTheMonitor)
+router.put('/:id', verifyToken, validateMonitorId, validateUpdateMonitor, updateTheMonitor)
 router.delete('/:id', verifyToken, validateMonitorId, deleteTheMonitor)
 router.patch('/:id/status', verifyToken, validateMonitorId, updateMonitorStatus)
 
