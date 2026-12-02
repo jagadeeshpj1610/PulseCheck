@@ -241,43 +241,40 @@ const Monitors = () => {
                                             </td>
 
                                             <td className="px-5 py-4">
-                                                <td className="px-5 py-4">
-                                                    <div className="flex items-center gap-2">
+                                                <div className="flex items-center gap-2">
+                                                    <button
+                                                        type="button"
+                                                        title={monitor.is_active ? "Pause monitor" : "Resume monitor"}
+                                                        aria-label={monitor.is_active ? "Pause monitor" : "Resume monitor"}
+                                                        className="p-2 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-white transition-colors cursor-pointer"
+                                                    >
+                                                        {monitor.is_active ? (
+                                                            <Pause size={17} />
+                                                        ) : (
+                                                            <Play size={17} />
+                                                        )}
+                                                    </button>
 
-                                                        <button
-                                                            type="button"
-                                                            title={monitor.is_active ? "Pause monitor" : "Resume monitor"}
-                                                            aria-label={monitor.is_active ? "Pause monitor" : "Resume monitor"}
-                                                            className="p-2 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-white transition-colors cursor-pointer"
-                                                        >
-                                                            {monitor.is_active ? (
-                                                                <Pause size={17} />
-                                                            ) : (
-                                                                <Play size={17} />
-                                                            )}
-                                                        </button>
+                                                    <button
+                                                        type="button"
+                                                        title="Edit monitor"
+                                                        aria-label="Edit monitor"
+                                                        className="p-2 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-violet-400 transition-colors cursor-pointer"
+                                                        onClick={() => handleEdit(monitor)}
+                                                    >
+                                                        <Pencil size={17} />
+                                                    </button>
 
-                                                        <button
-                                                            type="button"
-                                                            title="Edit monitor"
-                                                            aria-label="Edit monitor"
-                                                            className="p-2 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-violet-400 transition-colors cursor-pointer"
-                                                            onClick={() => handleEdit(monitor)}
-                                                        >
-                                                            <Pencil size={17} />
-                                                        </button>
+                                                    <button
+                                                        type="button"
+                                                        title="Delete monitor"
+                                                        aria-label="Delete monitor"
+                                                        className="p-2 rounded-lg text-neutral-400 hover:bg-red-500/10 hover:text-red-400 transition-colors cursor-pointer"
+                                                    >
+                                                        <Trash2 size={17} />
+                                                    </button>
 
-                                                        <button
-                                                            type="button"
-                                                            title="Delete monitor"
-                                                            aria-label="Delete monitor"
-                                                            className="p-2 rounded-lg text-neutral-400 hover:bg-red-500/10 hover:text-red-400 transition-colors cursor-pointer"
-                                                        >
-                                                            <Trash2 size={17} />
-                                                        </button>
-
-                                                    </div>
-                                                </td>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}

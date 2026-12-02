@@ -216,17 +216,17 @@ const MonitorModal = ({ monitor, onClose, onSuccess }) => {
 
                     </div>
 
-                    <div className="flex justify-end gap-3 pt-5 border-t border-[#303030]">
 
-                        {fieldErrors.length > 0 && (
-                            <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3">
-                                <ul className="list-disc pl-4 space-y-1 text-xs text-red-400">
-                                    {fieldErrors.map((error, index) => (
-                                        <li key={index}>{error}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
+                    {fieldErrors.length > 0 && (
+                        <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3">
+                            <ul className="list-disc pl-4 space-y-1 text-xs text-red-400">
+                                {fieldErrors.map((error, index) => (
+                                    <li key={index}>{error}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                    <div className="flex justify-end gap-3 pt-5 border-t border-[#303030]">
 
                         <button
                             type="button"
