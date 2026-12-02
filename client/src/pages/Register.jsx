@@ -10,8 +10,6 @@ const Register = () => {
     const [password, setPassword] = useState("")
     const [name, setName] = useState("")
     const [confirmPassword, setConfirmPassword] = useState("")
-    const [err, setErr] = useState("")
-    const [success, setSuccess] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [fieldErrors, setFieldErrors] = useState([])
     const [showPassword, setShowPassword] = useState(false)
@@ -118,14 +116,14 @@ const Register = () => {
         <AuthLayout>
             <div className="space-y-6">
                 <div className="space-y-2">
-                    <h1 className="text-3xl font-semibold tracking-tight">
+                    <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
                         Create an account
                     </h1>
                     <p className="text-sm text-neutral-400">
                         Get started with PulseCheck.
                     </p>
                 </div>
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-3 md:space-y-4">
                     <div className="space-y-2">
                         <label htmlFor="name" className="text-sm font-medium">
                             Full name
@@ -142,7 +140,7 @@ const Register = () => {
                         />
                     </div>
                     <div className="space-y-2">
-                        <label htmlFor="email" className="text-sm font-medium">
+                        <label htmlFor="email" className="text-base md:text-sm font-medium">
                             Email address
                         </label>
 
@@ -153,11 +151,11 @@ const Register = () => {
                             placeholder="you@example.com"
                             autoComplete="email"
                             onChange={handleEmailChange}
-                            className="w-full rounded-lg border border-neutral-700 bg-[#191919] px-4 py-3 text-sm outline-none focus:border-violet-400 transition-colors"
+                            className="w-full rounded-lg border border-neutral-700 bg-[#191919] px-4 py-3 text-base md:text-sm outline-none focus:border-violet-400 transition-colors"
                         />
                     </div>
                     <div className="space-y-2">
-                        <label htmlFor="password" className="text-sm font-medium">
+                        <label htmlFor="password" className="text-base md:text-sm font-medium">
                             Password
                         </label>
 
@@ -169,21 +167,21 @@ const Register = () => {
                                 placeholder="Enter your password"
                                 autoComplete="new-password"
                                 onChange={handlePasswordChange}
-                                className="w-full rounded-lg border border-neutral-700 bg-[#191919] px-4 py-3 pr-12 text-sm outline-none focus:border-violet-400 transition-colors"
+                                className="w-full rounded-lg border border-neutral-700 bg-[#191919] px-4 py-3 pr-14 text-base md:text-sm outline-none focus:border-violet-400 transition-colors"
                             />
 
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
                                 aria-label={showPassword ? "Hide password" : "Show password"}
-                                className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white cursor-pointer"
+                                className="absolute right-1 top-1/2 -translate-y-1/2 p-3 rounded-lg text-neutral-400 hover:text-white cursor-pointer transition-colors"
                             >
                                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                         </div>
                     </div>
                     <div className="space-y-2">
-                        <label htmlFor="confirmPassword" className="text-sm font-medium">
+                        <label htmlFor="confirmPassword" className="text-base md:text-sm font-medium">
                             Confirm password
                         </label>
 
@@ -195,7 +193,7 @@ const Register = () => {
                                 placeholder="Confirm your password"
                                 autoComplete="new-password"
                                 onChange={handleConfirmPasswordChange}
-                                className="w-full rounded-lg border border-neutral-700 bg-[#191919] px-4 py-3 pr-12 text-sm outline-none focus:border-violet-400 transition-colors"
+                                className="w-full rounded-lg border border-neutral-700 bg-[#191919] px-4 py-3 pr-14 text-base md:text-sm outline-none focus:border-violet-400 transition-colors"
                             />
 
                             <button
@@ -208,6 +206,18 @@ const Register = () => {
                             </button>
                         </div>
                     </div>
+                    {fieldErrors.length > 0 && (
+                        <div
+                            role="alert"
+                            className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400"
+                        >
+                            <ul className="list-disc pl-4 space-y-1">
+                                {fieldErrors.map((msg) => (
+                                    <li key={msg}>{msg}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     <button
                         type="submit"
                         disabled={submitting}
@@ -225,22 +235,6 @@ const Register = () => {
                         Sign in
                     </Link>
                 </p>
-                {(err || fieldErrors.length > 0) && (
-                    <div
-                        role="alert"
-                        className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400"
-                    >
-                        {err && <p>{err}</p>}
-
-                        {fieldErrors.length > 0 && (
-                            <ul className="list-disc pl-4 space-y-1">
-                                {fieldErrors.map((msg) => (
-                                    <li key={msg}>{msg}</li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
-                )}
                 {success && (
                     <div
                         role="status"
