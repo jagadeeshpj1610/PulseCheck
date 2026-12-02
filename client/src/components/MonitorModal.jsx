@@ -1,18 +1,19 @@
 import { X } from "lucide-react";
 import { useState } from "react";
-import { createMonitor } from "../services/monitorService"
+import { createMonitor, updateMonitor } from "../services/monitorService"
 import toast from "react-hot-toast"
 import { validateMonitor } from "../validations/monitorValidation"
 
-const MonitorModal = ({ onClose, onSucess }) => {
+const MonitorModal = ({ monitor, onClose, onSuccess }) => {
     const [formData, setFormData] = useState({
-        name: "",
-        url: "",
-        method: "GET",
-        interval_seconds: 60,
-        timeout_seconds: 10,
-        expected_status_code: 200
+        name: monitor?.name ?? "",
+        url: monitor?.url ?? "",
+        method: monitor?.method ?? "GET",
+        interval_seconds: monitor?.interval_seconds ?? 60,
+        timeout_seconds: monitor?.timeout_seconds ?? 10,
+        expected_status_code: monitor?.expected_status_code ?? 200
     })
+    const isEditMode = Boolean(monitor)
     const [submitting, setSubmitting] = useState(false)
     const [fieldErrors, setFieldErrors] = useState([])
     const [validationStarted, setValidationStarted] = useState(false)
@@ -56,19 +57,23 @@ const MonitorModal = ({ onClose, onSucess }) => {
         setSubmitting(true)
 
         try {
-            console.log(payload);
-
-            await createMonitor(payload)
-
-            toast.success("Monitor created successfully")
+            if (isEditMode) {
+                await updateMonitor(monitor.id, payload)
+                toast.success("Monitor updated successfully")
+            } else {
+                await createMonitor(payload)
+                toast.success("Monitor created successfully")
+            }
 
             onClose()
-            onSucess()
+            onSuccess()
 
         } catch (error) {
             toast.error(
                 error.response?.data?.message ||
-                "Failed to create monitor"
+                (isEditMode
+                    ? "Failed to update monitor"
+                    : "Failed to create monitor")
             )
         } finally {
             setSubmitting(false)
@@ -86,11 +91,14 @@ const MonitorModal = ({ onClose, onSucess }) => {
                 <div className="flex items-start justify-between p-6 border-b border-[#303030]">
                     <div className="space-y-1">
                         <h2 className="text-xl font-semibold">
-                            Add monitor
+                            {isEditMode ? "Edit monitor" : "Add monitor"}
                         </h2>
 
                         <p className="text-sm text-neutral-400">
-                            Configure an API endpoint to monitor.
+                            {isEditMode
+                                ? "Update your monitor configuration."
+                                : "Configure an API endpoint to monitor."
+                            }
                         </p>
                     </div>
 
@@ -104,7 +112,7 @@ const MonitorModal = ({ onClose, onSucess }) => {
                     </button>
                 </div>
 
-                <form className="p-6 space-y-5" onClick={handleSubmit} noValidate>
+                <form className="p-6 space-y-5" onSubmit={handleSubmit} noValidate>
 
                     <div>
                         <label htmlFor="name" className={labelClass}>
@@ -210,6 +218,16 @@ const MonitorModal = ({ onClose, onSucess }) => {
 
                     <div className="flex justify-end gap-3 pt-5 border-t border-[#303030]">
 
+                        {fieldErrors.length > 0 && (
+                            <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3">
+                                <ul className="list-disc pl-4 space-y-1 text-xs text-red-400">
+                                    {fieldErrors.map((error, index) => (
+                                        <li key={index}>{error}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+
                         <button
                             type="button"
                             onClick={onClose}
@@ -222,7 +240,10 @@ const MonitorModal = ({ onClose, onSucess }) => {
                             disabled={submitting}
                             className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-neutral-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {submitting ? "Creating..." : "Create monitor"}
+                            {submitting
+                                ? (isEditMode ? "Saving..." : "Creating...")
+                                : (isEditMode ? "Save changes" : "Create monitor")
+                            }
                         </button>
 
                     </div>

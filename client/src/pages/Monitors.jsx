@@ -9,6 +9,7 @@ const Monitors = () => {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
     const [isModalOpen, setIsModalOpen] = useState(false)
+    const [selectedMonitor, setSelectedMonitor] = useState(null)
 
     const fetchMonitors = async () => {
         setLoading(true)
@@ -56,6 +57,20 @@ const Monitors = () => {
             color: "text-neutral-400"
         }
     ]
+    const handleCreate = () => {
+        setSelectedMonitor(null)
+        setIsModalOpen(true)
+    }
+
+    const handleEdit = (monitor) => {
+        setSelectedMonitor(monitor)
+        setIsModalOpen(true)
+    }
+
+    const handleClose = () => {
+        setIsModalOpen(false)
+        setSelectedMonitor(null)
+    }
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -71,9 +86,10 @@ const Monitors = () => {
 
                 <button
                     type="button"
+                    onClick={() => handleCreate}
                     className="flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-neutral-200 transition-colors cursor-pointer"
                 >
-                    <Plus size={18} onClick={() => setIsModalOpen(true)} />
+                    <Plus size={18} />
                     Add monitor
                 </button>
             </div>
@@ -246,6 +262,7 @@ const Monitors = () => {
                                                             title="Edit monitor"
                                                             aria-label="Edit monitor"
                                                             className="p-2 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-violet-400 transition-colors cursor-pointer"
+                                                            onClick={() => handleEdit(monitor)}
                                                         >
                                                             <Pencil size={17} />
                                                         </button>
@@ -273,8 +290,9 @@ const Monitors = () => {
             </div>
             {isModalOpen && (
                 <MonitorModal
-                    onClose={() => setIsModalOpen(false)}
-                    onSucess={fetchMonitors}
+                    monitor={selectedMonitor}
+                    onClose={handleClose}
+                    onSuccess={fetchMonitors}
                 />
             )}
         </div>
