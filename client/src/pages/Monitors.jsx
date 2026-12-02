@@ -91,7 +91,7 @@ const Monitors = () => {
 
                 <button
                     type="button"
-                    onClick={() => handleCreate}
+                    onClick={handleCreate}
                     className="flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-neutral-200 transition-colors cursor-pointer"
                 >
                     <Plus size={18} />
