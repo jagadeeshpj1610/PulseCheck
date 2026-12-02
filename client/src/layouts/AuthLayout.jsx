@@ -2,9 +2,8 @@ import { Activity } from "lucide-react";
 
 const AuthLayout = ({ children }) => {
     return (
-        <div className="min-h-screen flex bg-[#101010] text-white">
+        <div className="min-h-dvh flex bg-[#101010] text-white">
 
-            {/* Left branding section */}
             <div className="hidden md:flex flex-1 p-4">
                 <div className="relative flex flex-col w-full rounded-2xl border border-[#303030] bg-[#171717] overflow-hidden">
 
@@ -49,10 +48,22 @@ const AuthLayout = ({ children }) => {
                 </div>
             </div>
 
-            <div className="flex flex-1 items-center justify-center p-6 md:p-12">
+            <div className="flex flex-1 min-w-0 items-center justify-center px-5 py-8 sm:p-8 md:p-12">
+
                 <div className="w-full max-w-sm">
+
+                    <div className="flex md:hidden items-center justify-center gap-2 mb-10">
+                        <Activity className="w-7 h-7 text-violet-400" />
+
+                        <span className="text-xl font-semibold tracking-tight">
+                            PulseCheck
+                        </span>
+                    </div>
+
                     {children}
+
                 </div>
+
             </div>
 
         </div>
