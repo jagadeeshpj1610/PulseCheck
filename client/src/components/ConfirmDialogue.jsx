@@ -9,14 +9,14 @@ const ConfirmDialogue = ({
     onClose
 }) => {
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
 
             <div
                 role="alertdialog"
                 aria-modal="true"
                 aria-labelledby="confirm-title"
                 aria-describedby="confirm-description"
-                className="w-full max-w-md rounded-xl border border-[#303030] bg-[#191919] p-6 space-y-5 shadow-2xl"
+                className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-xl border border-[#303030] bg-[#191919] p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl"
             >
 
                 <div className="flex items-center justify-between">
@@ -29,7 +29,7 @@ const ConfirmDialogue = ({
                         onClick={onClose}
                         disabled={loading}
                         aria-label="Close dialog"
-                        className="text-neutral-400 hover:text-white cursor-pointer disabled:opacity-50"
+                        className="p-2 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-white cursor-pointer disabled:opacity-50"
                     >
                         <X size={20} />
                     </button>
@@ -45,13 +45,13 @@ const ConfirmDialogue = ({
 
                     <p
                         id="confirm-description"
-                        className="text-sm text-neutral-400 leading-relaxed"
+                        className="text-sm text-neutral-400 leading-relaxed wrap-anywhere"
                     >
                         {description}
                     </p>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-4 border-t border-[#303030]">
+                <div className="grid grid-cols-2 sm:flex sm:justify-end gap-3 pt-4 border-t border-[#303030]">
 
                     <button
                         type="button"

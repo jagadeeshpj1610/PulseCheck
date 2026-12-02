@@ -80,17 +80,24 @@ const MonitorModal = ({ monitor, onClose, onSuccess }) => {
         }
     }
 
-    const inputClass = "w-full rounded-lg border border-neutral-700 bg-[#101010] px-4 py-3 text-sm outline-none focus:border-violet-400 transition-colors"
+    const inputClass = "w-full min-w-0 rounded-lg border border-neutral-700 bg-[#101010] px-3 sm:px-4 py-3 text-base md:text-sm outline-none focus:border-violet-400 transition-colors"
 
     const labelClass = "block text-sm font-medium text-neutral-300 mb-2"
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
 
-            <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-[#303030] bg-[#191919] shadow-2xl">
-
-                <div className="flex items-start justify-between p-6 border-b border-[#303030]">
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="monitor-modal-title"
+                className="w-full max-w-lg max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh] overflow-y-auto rounded-xl border border-[#303030] bg-[#191919] shadow-2xl"
+            >
+                <div className="flex items-start justify-between gap-3 p-4 sm:p-6 border-b border-[#303030]">
                     <div className="space-y-1">
-                        <h2 className="text-xl font-semibold">
+                        <h2
+                            id="monitor-modal-title"
+                            className="text-xl font-semibold"
+                        >
                             {isEditMode ? "Edit monitor" : "Add monitor"}
                         </h2>
 
@@ -105,15 +112,19 @@ const MonitorModal = ({ monitor, onClose, onSuccess }) => {
                     <button
                         type="button"
                         onClick={onClose}
+                        disabled={submitting}
                         aria-label="Close modal"
-                        className="text-neutral-400 hover:text-white cursor-pointer"
+                        className="shrink-0 p-2 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-white cursor-pointer disabled:opacity-50"
                     >
                         <X size={22} />
                     </button>
                 </div>
 
-                <form className="p-6 space-y-5" onSubmit={handleSubmit} noValidate>
-
+                <form
+                    className="p-4 sm:p-6 space-y-4 sm:space-y-5"
+                    onSubmit={handleSubmit}
+                    noValidate
+                >
                     <div>
                         <label htmlFor="name" className={labelClass}>
                             Monitor name
@@ -146,8 +157,7 @@ const MonitorModal = ({ monitor, onClose, onSuccess }) => {
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
+                    <div className="grid grid-cols-2 gap-3 sm:gap-4">
                         <div>
                             <label htmlFor="method" className={labelClass}>
                                 HTTP method
@@ -226,15 +236,14 @@ const MonitorModal = ({ monitor, onClose, onSuccess }) => {
                             </ul>
                         </div>
                     )}
-                    <div className="flex justify-end gap-3 pt-5 border-t border-[#303030]">
-
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="rounded-lg border border-neutral-700 px-4 py-2.5 text-sm hover:bg-neutral-800 cursor-pointer"
-                        >
-                            Cancel
-                        </button>
+                    <div className="grid grid-cols-2 sm:flex sm:justify-end gap-3 pt-4 border-t border-[#303030]">                        <button
+                        type="button"
+                        onClick={onClose}
+                        disabled={submitting}
+                        className="rounded-lg border border-neutral-700 px-4 py-2.5 text-sm hover:bg-neutral-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        Cancel
+                    </button>
                         <button
                             type="submit"
                             disabled={submitting}
