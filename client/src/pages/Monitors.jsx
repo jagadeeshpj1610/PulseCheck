@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { Activity, PlayCircle, PauseCircle, Plus, Pencil, Trash2, Play, Pause, LoaderCircle, CircleAlert, RefreshCw } from "lucide-react"
 import MonitorModal from "../components/MonitorModal";
 import useMonitorActions from "../hooks/useMonitorActions";
+import ConfirmDialogue from "../components/ConfirmDialogue";
 
 const Monitors = () => {
     const [monitors, setMonitors] = useState([])
@@ -31,7 +32,7 @@ const Monitors = () => {
         fetchMonitors()
     }, [])
 
-    const { togglingId, handleToggleStatus } = useMonitorActions(fetchMonitors)
+    const { togglingId, handleToggleStatus, monitorToDelete, deleting, handleDeleteClick, handleConfirmDelete, handleCancelDelete } = useMonitorActions(fetchMonitors)
 
     const totalMonitors = monitors.length
 
@@ -274,11 +275,13 @@ const Monitors = () => {
 
                                                     <button
                                                         type="button"
+                                                        onClick={() => handleDeleteClick(monitor)}
+                                                        disabled={deleting || togglingId !== null}
                                                         title="Delete monitor"
                                                         aria-label="Delete monitor"
-                                                        className="p-2 rounded-lg text-neutral-400 hover:bg-red-500/10 hover:text-red-400 transition-colors cursor-pointer"
+                                                        className="p-2 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-50"
                                                     >
-                                                        <Trash2 size={17} />
+                                                        <Trash2 size={16} />
                                                     </button>
 
                                                 </div>
@@ -297,6 +300,16 @@ const Monitors = () => {
                     monitor={selectedMonitor}
                     onClose={handleClose}
                     onSuccess={fetchMonitors}
+                />
+            )}
+            {monitorToDelete && (
+                <ConfirmDialogue
+                    title="Delete monitor?"
+                    description={`Are you sure you want to delete "${monitorToDelete.name}"? This action cannot be undone.`}
+                    confirmText="Delete monitor"
+                    loading={deleting}
+                    onConfirm={handleConfirmDelete}
+                    onClose={handleCancelDelete}
                 />
             )}
         </div>

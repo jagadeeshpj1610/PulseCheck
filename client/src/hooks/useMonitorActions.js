@@ -1,9 +1,11 @@
 import { useState } from "react"
 import toast from "react-hot-toast"
-import { toggleMonitorStatus } from "../services/monitorService"
+import { toggleMonitorStatus, deleteMonitor } from "../services/monitorService"
 
 const useMonitorActions = (fetchMonitors) => {
     const [togglingId, setTogglingId] = useState(null)
+    const [monitorToDelete, setMonitorToDelete] = useState(null)
+    const [deleting, setDeleting] = useState(false)
 
     const handleToggleStatus = async (monitor) => {
         if (togglingId !== null) return
@@ -33,9 +35,47 @@ const useMonitorActions = (fetchMonitors) => {
         }
     }
 
+    const handleDeleteClick = (monitor) => {
+        setMonitorToDelete(monitor)
+    }
+
+    const handleCancelDelete = () => {
+        if (deleting) return
+
+        setMonitorToDelete(null)
+    }
+
+    const handleConfirmDelete = async () => {
+        if (!monitorToDelete || deleting) return
+
+        setDeleting(true)
+
+        try {
+            await deleteMonitor(monitorToDelete.id)
+
+            toast.success("Monitor deleted successfully")
+
+            setMonitorToDelete(null)
+
+            await fetchMonitors()
+
+        } catch (error) {
+            toast.error(
+                error.response?.data?.message ||
+                "Failed to delete monitor"
+            )
+        } finally {
+            setDeleting(false)
+        }
+    }
     return {
         togglingId,
-        handleToggleStatus
+        handleToggleStatus,
+        monitorToDelete,
+        deleting,
+        handleDeleteClick,
+        handleConfirmDelete,
+        handleCancelDelete
     }
 }
 
