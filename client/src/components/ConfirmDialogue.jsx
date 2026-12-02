@@ -4,13 +4,21 @@ const ConfirmDialogue = ({
     title,
     description,
     confirmText = "Delete",
+    loadingText = "Deleting...",
+    icon: Icon = Trash2,
     loading = false,
     onConfirm,
     onClose
 }) => {
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
-
+        <div
+            onClick={(e) => {
+                if (e.target === e.currentTarget && !loading) {
+                    onClose()
+                }
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4"
+        >
             <div
                 role="alertdialog"
                 aria-modal="true"
@@ -18,10 +26,9 @@ const ConfirmDialogue = ({
                 aria-describedby="confirm-description"
                 className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-xl border border-[#303030] bg-[#191919] p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl"
             >
-
                 <div className="flex items-center justify-between">
                     <div className="rounded-lg bg-red-500/10 p-3 text-red-400">
-                        <Trash2 size={22} />
+                        <Icon size={22} />
                     </div>
 
                     <button
@@ -52,12 +59,11 @@ const ConfirmDialogue = ({
                 </div>
 
                 <div className="grid grid-cols-2 sm:flex sm:justify-end gap-3 pt-4 border-t border-[#303030]">
-
                     <button
                         type="button"
                         onClick={onClose}
                         disabled={loading}
-                        className="rounded-lg border border-neutral-700 px-4 py-2.5 text-sm hover:bg-neutral-800 cursor-pointer disabled:opacity-50"
+                        className="rounded-lg border border-neutral-700 px-4 py-2.5 text-sm hover:bg-neutral-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         Cancel
                     </button>
@@ -68,9 +74,8 @@ const ConfirmDialogue = ({
                         disabled={loading}
                         className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        {loading ? "Deleting..." : confirmText}
+                        {loading ? loadingText : confirmText}
                     </button>
-
                 </div>
             </div>
         </div>

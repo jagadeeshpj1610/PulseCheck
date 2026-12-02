@@ -235,14 +235,14 @@ const Register = () => {
                         Sign in
                     </Link>
                 </p>
-                {success && (
+                {/* {success && (
                     <div
                         role="status"
                         className="rounded-lg border border-green-500/20 bg-green-500/10 p-3 text-sm text-green-400"
                     >
                         {success}
                     </div>
-                )}
+                )} */}
             </div>
         </AuthLayout>
     )

@@ -2,6 +2,8 @@
 import { NavLink } from "react-router-dom";
 import { Activity, LayoutDashboard, LogOut, X } from "lucide-react"
 import { useAuth } from "../context/AuthContext";
+import ConfirmDialogue from "./ConfirmDialogue";
+import { useState } from "react";
 
 const navItems = [
     {
@@ -19,6 +21,13 @@ const navItems = [
 
 const SideBar = ({ isOpen, onClose }) => {
     const { logout } = useAuth()
+    const [showLogoutModal, setShowLogoutModal] = useState(false)
+
+    const handleLogout = () => {
+        setShowLogoutModal(false)
+        onClose()
+        logout()
+    }
     return (
         <>
             {isOpen && (
@@ -77,16 +86,30 @@ const SideBar = ({ isOpen, onClose }) => {
                     ))}
 
                 </nav>
+
                 <div className="border-t border-[#303030] p-3">
                     <button
-                        onClick={logout}
+                        type="button"
+                        onClick={() => setShowLogoutModal(true)}
                         className="flex items-center gap-3 w-full px-3 py-3 rounded-lg text-sm text-neutral-400 hover:bg-red-500/10 hover:text-red-400 transition-colors cursor-pointer"
                     >
                         <LogOut size={19} />
+
                         Log out
                     </button>
                 </div>
             </aside>
+            {showLogoutModal && (
+                <ConfirmDialogue
+                    title="Log out?"
+                    description="Are you sure you want to log out of your PulseCheck account?"
+                    confirmText="Log out"
+                    loadingText="Logging out..."
+                    icon={LogOut}
+                    onConfirm={handleLogout}
+                    onClose={() => setShowLogoutModal(false)}
+                />
+            )}
         </>
     )
 }
