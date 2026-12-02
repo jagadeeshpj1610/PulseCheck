@@ -3,6 +3,7 @@ import { getMonitors } from "../services/monitorService";
 import toast from "react-hot-toast";
 import { Activity, PlayCircle, PauseCircle, Plus, Pencil, Trash2, Play, Pause, LoaderCircle, CircleAlert, RefreshCw } from "lucide-react"
 import MonitorModal from "../components/MonitorModal";
+import useMonitorActions from "../hooks/useMonitorActions";
 
 const Monitors = () => {
     const [monitors, setMonitors] = useState([])
@@ -29,6 +30,8 @@ const Monitors = () => {
     useEffect(() => {
         fetchMonitors()
     }, [])
+
+    const { togglingId, handleToggleStatus } = useMonitorActions(fetchMonitors)
 
     const totalMonitors = monitors.length
 
@@ -244,11 +247,15 @@ const Monitors = () => {
                                                 <div className="flex items-center gap-2">
                                                     <button
                                                         type="button"
+                                                        onClick={() => handleToggleStatus(monitor)}
+                                                        disabled={togglingId !== null}
                                                         title={monitor.is_active ? "Pause monitor" : "Resume monitor"}
                                                         aria-label={monitor.is_active ? "Pause monitor" : "Resume monitor"}
                                                         className="p-2 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-white transition-colors cursor-pointer"
                                                     >
-                                                        {monitor.is_active ? (
+                                                        {togglingId === monitor.id ? (
+                                                            <LoaderCircle size={17} className="animate-spin" />
+                                                        ) : monitor.is_active ? (
                                                             <Pause size={17} />
                                                         ) : (
                                                             <Play size={17} />

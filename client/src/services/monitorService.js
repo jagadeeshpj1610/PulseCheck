@@ -16,7 +16,7 @@ const deleteMonitor = async (id) => {
 }
 
 const toggleMonitorStatus = async(id, isActive) => {
-    const response = await api.patch(`/monitors/${id}/status`, {"is_active" : isActive})
+    const response = await api.patch(`/monitors/${id}/status`, {is_active : isActive})
     return response.data
 }
 
