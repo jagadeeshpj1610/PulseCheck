@@ -1,6 +1,6 @@
 
 import { NavLink } from "react-router-dom";
-import { Activity, LayoutDashboard, TriangleAlert, LogOut } from "lucide-react"
+import { Activity, LayoutDashboard, LogOut, X } from "lucide-react"
 import { useAuth } from "../context/AuthContext";
 
 const navItems = [
@@ -17,51 +17,77 @@ const navItems = [
 ]
 
 
-const SideBar = () => {
+const SideBar = ({ isOpen, onClose }) => {
     const { logout } = useAuth()
     return (
-        <aside className="w-64 shrink-0 min-h-screen bg-[#171717] border-r border-[#303030] flex flex-col">
-            <div className="flex items-center gap-3 px-6 py-7">
-                <Activity size={26} className="text-violet-400" />
+        <>
+            {isOpen && (
+                <div
+                    className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
+                    onClick={onClose}
+                    aria-hidden="true"
+                />
+            )}
 
-                <span className="text-xl font-semibold tracking-tight">
-                    PulseCheck
-                </span>
-            </div>
-            <nav className="flex-1 px-3 space-y-1">
+            <aside
+                className={`fixed inset-y-0 left-0 z-50 w-64 shrink-0
+        bg-[#171717] border-r border-[#303030] flex flex-col
+        transition-transform duration-300 ease-in-out
+        md:static md:translate-x-0
+        ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
+            >
+                <div className="flex items-center gap-3 px-6 py-7">
+                    <Activity size={26} className="text-violet-400" />
 
-                <p className="px-3 mb-3 text-xs font-medium tracking-wider text-neutral-500 uppercase">
-                    Workspace
-                </p>
+                    <span className="text-xl font-semibold tracking-tight">
+                        PulseCheck
+                    </span>
 
-                {navItems.map((item) => (
-                    <NavLink
-                        key={item.path}
-                        to={item.path}
-                        end
-                        className={({ isActive }) =>
-                            `flex items-center gap-3 px-3 py-3 rounded-lg text-sm transition-colors ${isActive
-                                ? "bg-[#292929] text-violet-400"
-                                : "text-neutral-400 hover:bg-[#222222] hover:text-white"
-                            }`
-                        }
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Close sidebar"
+                        className="ml-auto md:hidden text-neutral-400 hover:text-white cursor-pointer"
                     >
-                        <item.icon size={19} />
-                        {item.name}
-                    </NavLink>
-                ))}
+                        <X size={20} />
+                    </button>
+                </div>
+                <nav className="flex-1 px-3 space-y-1">
 
-            </nav>
-            <div className="border-t border-[#303030] p-3">
-                <button
-                    onClick={logout}
-                    className="flex items-center gap-3 w-full px-3 py-3 rounded-lg text-sm text-neutral-400 hover:bg-red-500/10 hover:text-red-400 transition-colors cursor-pointer"
-                >
-                    <LogOut size={19} />
-                    Log out
-                </button>
-            </div>
-        </aside>
+                    <p className="px-3 mb-3 text-xs font-medium tracking-wider text-neutral-500 uppercase">
+                        Workspace
+                    </p>
+
+                    {navItems.map((item) => (
+                        <NavLink
+                            key={item.path}
+                            to={item.path}
+                            onClick={onClose}
+                            end
+                            className={({ isActive }) =>
+                                `flex items-center gap-3 px-3 py-3 rounded-lg text-sm transition-colors ${isActive
+                                    ? "bg-[#292929] text-violet-400"
+                                    : "text-neutral-400 hover:bg-[#222222] hover:text-white"
+                                }`
+                            }
+                        >
+                            <item.icon size={19} />
+                            {item.name}
+                        </NavLink>
+                    ))}
+
+                </nav>
+                <div className="border-t border-[#303030] p-3">
+                    <button
+                        onClick={logout}
+                        className="flex items-center gap-3 w-full px-3 py-3 rounded-lg text-sm text-neutral-400 hover:bg-red-500/10 hover:text-red-400 transition-colors cursor-pointer"
+                    >
+                        <LogOut size={19} />
+                        Log out
+                    </button>
+                </div>
+            </aside>
+        </>
     )
 }
 

@@ -15,7 +15,7 @@ const DashboardLayout = () => {
     return (
         <div className="min-h-screen flex bg-[#101010] text-white">
 
-            <Sidebar
+            <SideBar
                 isOpen={isSidebarOpen}
                 onClose={handleCloseSidebar}
             />

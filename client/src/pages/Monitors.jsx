@@ -97,26 +97,27 @@ const Monitors = () => {
                     Add monitor
                 </button>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-3 gap-2 md:gap-4">
                 {stats.map((stat) => (
                     <div
                         key={stat.label}
-                        className="rounded-xl border border-[#303030] bg-[#191919] p-5 space-y-4"
+                        className="rounded-xl border border-[#303030] bg-[#191919]
+                        p-3 md:p-4 flex flex-col-reverse lg:flex-row
+                        lg:items-center lg:justify-between gap-2"
                     >
-                        <div className="flex items-center justify-between">
-                            <p className="text-sm text-neutral-400">
+                        <div className="min-w-0 space-y-1">
+                            <p className="text-xs md:text-sm text-neutral-400">
                                 {stat.label}
                             </p>
 
-                            <stat.icon
-                                size={20}
-                                className={stat.color}
-                            />
+                            <h2 className="text-xl md:text-2xl font-semibold">
+                                {loading || error ? "—" : stat.value}
+                            </h2>
                         </div>
 
-                        <p className="text-3xl font-semibold">
-                            {loading || error ? "—" : stat.value}
-                        </p>
+                        <div className={`w-fit rounded-lg bg-white/5 p-2 ${stat.color}`}>
+                            <stat.icon size={20} />
+                        </div>
                     </div>
                 ))}
             </div>
