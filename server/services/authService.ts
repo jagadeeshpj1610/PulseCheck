@@ -146,12 +146,13 @@ const loginUser = async (email:string, password:string): Promise<SafeUser>  => {
         const isValid = await bcrypt.compare(password, user.password_hash)
         if (!isValid) {
             const err:HttpError =  new Error("Invalid email or password")
+            err.statusCode = 401
             throw err
         }
         const {password_hash, ...safeUser} = user
         return safeUser
     } catch (error) {
-        
+        throw error
     }
 }
 

@@ -3,6 +3,9 @@ import Register from "./pages/Register"
 import Dashboard from './pages/Dashboard'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import ProtectedRoute from "./components/ProtectedRoute"
+import { Toaster } from "react-hot-toast"
+import DashboardLayout from "./layouts/DashBoardLayout"
+import Monitors from "./pages/Monitors"
 
 const App = () => {
   return (
@@ -10,9 +13,43 @@ const App = () => {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-        <Route path="*" element={<Navigate to="/login" replace />}/>
+        <Route
+          element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/monitors" element={<Monitors />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: "#191919",
+            color: "#fafafa",
+            border: "1px solid #303030",
+            borderRadius: "10px",
+            fontSize: "14px",
+          },
+          success: {
+            iconTheme: {
+              primary: "#4ade80",
+              secondary: "#191919",
+            },
+          },
+          error: {
+            iconTheme: {
+              primary: "#f87171",
+              secondary: "#191919",
+            },
+          },
+        }}
+      />
     </>
   )
 }

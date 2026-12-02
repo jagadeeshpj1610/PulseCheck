@@ -1,0 +1,33 @@
+import api from "./api";
+
+const getMonitors = async() => {
+    const response = await api.get('/monitors')
+    return response.data
+}
+
+const getMonitorById = async(id) => {
+    const response = await api.get(`/monitors/${id}`)
+    return response.data
+}
+
+const deleteMonitor = async (id) => {
+    const response = await api.delete(`/monitors/${id}`)
+    return response.data
+}
+
+const toggleMonitorStatus = async(id, isActive) => {
+    const response = await api.patch(`/monitors/${id}/status`, {is_active : isActive})
+    return response.data
+}
+
+const createMonitor = async(monitorData) => {
+    const response = await api.post('/monitors', monitorData)
+    return response.data
+}
+
+const updateMonitor = async(id, monitorData) => {
+    const response = await api.put(`/monitors/${id}`, monitorData)
+    return response.data
+}
+
+export {getMonitors, getMonitorById, deleteMonitor, toggleMonitorStatus, createMonitor, updateMonitor}
