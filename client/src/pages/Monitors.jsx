@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { getMonitors } from "../services/monitorService";
 import toast from "react-hot-toast";
-import { Activity, PlayCircle, PauseCircle, Plus, Pencil, Trash2, Play, Pause, LoaderCircle, CircleAlert, RefreshCw } from "lucide-react"
+import { Activity, PlayCircle, PauseCircle, Plus, Pencil, Trash2,Clock, Play, Pause, LoaderCircle, CircleAlert, RefreshCw } from "lucide-react"
 import MonitorModal from "../components/MonitorModal";
 import useMonitorActions from "../hooks/useMonitorActions";
 import ConfirmDialogue from "../components/ConfirmDialogue";
@@ -75,6 +75,7 @@ const Monitors = () => {
         setIsModalOpen(false)
         setSelectedMonitor(null)
     }
+    const desktopGrid = "xl:grid-cols-[minmax(0,2fr)_0.7fr_0.7fr_1fr_120px]";
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -183,115 +184,124 @@ const Monitors = () => {
                     </div>
 
                 ) : (
-                    <div className="overflow-x-auto">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-[#171717] text-neutral-400">
-                                    <tr>
-                                        {["Monitor", "Method", "Interval", "Status", "Actions"].map(
-                                            (heading) => (
-                                                <th
-                                                    key={heading}
-                                                    className="px-5 py-4 font-medium"
-                                                >
-                                                    {heading}
-                                                </th>
-                                            )
-                                        )}
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    {monitors.map((monitor) => (
-                                        <tr
-                                            key={monitor.id}
-                                            className="border-t border-[#303030] hover:bg-[#202020] transition-colors"
-                                        >
-                                            <td className="px-5 py-4">
-                                                <p className="font-medium text-white">
-                                                    {monitor.name}
-                                                </p>
-
-                                                <p className="text-xs text-neutral-400 mt-1 max-w-xs truncate">
-                                                    {monitor.url}
-                                                </p>
-                                            </td>
-
-                                            <td className="px-5 py-4">
-                                                {monitor.method}
-                                            </td>
-
-                                            <td className="px-5 py-4 text-neutral-400">
-                                                {monitor.interval_seconds}
-                                            </td>
-
-                                            <td className="px-5 py-4">
-                                                <div className="flex items-center gap-2">
-                                                    <span
-                                                        className={`w-2 h-2 rounded-full ${monitor.is_active
-                                                            ? "bg-green-400"
-                                                            : "bg-neutral-500"
-                                                            }`}
-                                                    />
-
-                                                    <span
-                                                        className={`text-sm font-medium ${monitor.is_active
-                                                            ? "text-green-400"
-                                                            : "text-neutral-400"
-                                                            }`}
-                                                    >
-                                                        {monitor.is_active ? "Active" : "Paused"}
-                                                    </span>
-                                                </div>
-                                            </td>
-
-                                            <td className="px-5 py-4">
-                                                <div className="flex items-center gap-2">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleToggleStatus(monitor)}
-                                                        disabled={togglingId !== null}
-                                                        title={monitor.is_active ? "Pause monitor" : "Resume monitor"}
-                                                        aria-label={monitor.is_active ? "Pause monitor" : "Resume monitor"}
-                                                        className="p-2 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-white transition-colors cursor-pointer"
-                                                    >
-                                                        {togglingId === monitor.id ? (
-                                                            <LoaderCircle size={17} className="animate-spin" />
-                                                        ) : monitor.is_active ? (
-                                                            <Pause size={17} />
-                                                        ) : (
-                                                            <Play size={17} />
-                                                        )}
-                                                    </button>
-
-                                                    <button
-                                                        type="button"
-                                                        title="Edit monitor"
-                                                        aria-label="Edit monitor"
-                                                        className="p-2 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-violet-400 transition-colors cursor-pointer"
-                                                        onClick={() => handleEdit(monitor)}
-                                                    >
-                                                        <Pencil size={17} />
-                                                    </button>
-
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleDeleteClick(monitor)}
-                                                        disabled={deleting || togglingId !== null}
-                                                        title="Delete monitor"
-                                                        aria-label="Delete monitor"
-                                                        className="p-2 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-50"
-                                                    >
-                                                        <Trash2 size={16} />
-                                                    </button>
-
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                    <div>
+                        {/* Desktop column headings */}
+                        <div
+                            className={`hidden xl:grid ${desktopGrid}
+        items-center gap-4 px-5 py-4
+        bg-[#171717] text-sm font-medium text-neutral-400`}
+                        >
+                            {["Monitor", "Method", "Interval", "Status", "Actions"].map(
+                                (heading) => (
+                                    <span key={heading}>{heading}</span>
+                                )
+                            )}
                         </div>
+
+                        <ul className="divide-y divide-[#303030]">
+                            {monitors.map((monitor) => (
+                                <li
+                                    key={monitor.id}
+                                    className={`grid grid-cols-[auto_minmax(0,1fr)_auto]
+    ${desktopGrid} items-center
+    gap-x-2 gap-y-1 p-3
+    xl:px-5 xl:py-4 xl:gap-4
+    hover:bg-[#202020] transition-colors`}
+                                >
+
+                                    <div className="col-span-2 col-start-1 row-start-1 min-w-0 xl:col-span-1">
+                                        <p className="font-medium text-white truncate">
+                                            {monitor.name}
+                                        </p>
+
+                                        <p
+                                            title={monitor.url}
+                                            className="text-xs text-neutral-400 mt-1 truncate"
+                                        >
+                                            {monitor.url}
+                                        </p>
+                                    </div>
+
+                                    <div className="row-start-2 col-start-1
+    justify-self-start
+    xl:row-start-1 xl:col-start-2">
+                                        <span className="text-xs xl:text-sm bg-[#292929] px-2 py-1 rounded">
+                                            {monitor.method}
+                                        </span>
+                                    </div>
+
+                                    <div className="row-start-2 col-start-2
+    xl:row-start-1 xl:col-start-3
+    flex items-center gap-1
+    text-xs xl:text-sm text-neutral-400">
+
+                                        <Clock size={13} className="shrink-0 xl:hidden" />
+
+                                        <span>{monitor.interval_seconds}s</span>
+                                    </div>
+
+                                    <div className="row-start-1 col-start-3 justify-self-end self-start xl:col-start-4 xl:justify-self-start xl:self-center">
+                                        <div className="flex items-center gap-1.5">
+                                            <span
+                                                className={`w-2 h-2 shrink-0 rounded-full ${monitor.is_active
+                                                    ? "bg-green-400"
+                                                    : "bg-neutral-500"
+                                                    }`}
+                                            />
+
+                                            <span
+                                                className={`text-xs xl:text-sm font-medium ${monitor.is_active
+                                                    ? "text-green-400"
+                                                    : "text-neutral-400"
+                                                    }`}
+                                            >
+                                                {monitor.is_active ? "Active" : "Paused"}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="row-start-2 col-start-3 xl:row-start-1 xl:col-start-5 flex items-center justify-end xl:justify-start gap-0 xl:gap-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleToggleStatus(monitor)}
+                                            disabled={togglingId !== null}
+                                            title={monitor.is_active ? "Pause monitor" : "Resume monitor"}
+                                            aria-label={monitor.is_active ? "Pause monitor" : "Resume monitor"}
+                                            className="p-3 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            {togglingId === monitor.id ? (
+                                                <LoaderCircle size={17} className="animate-spin" />
+                                            ) : monitor.is_active ? (
+                                                <Pause size={17} />
+                                            ) : (
+                                                <Play size={17} />
+                                            )}
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            title="Edit monitor"
+                                            aria-label="Edit monitor"
+                                            onClick={() => handleEdit(monitor)}
+                                            className="p-3 rounded-lg text-neutral-400 hover:bg-[#303030] hover:text-violet-400 transition-colors cursor-pointer"
+                                        >
+                                            <Pencil size={17} />
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDeleteClick(monitor)}
+                                            disabled={deleting || togglingId !== null}
+                                            title="Delete monitor"
+                                            aria-label="Delete monitor"
+                                            className="p-3 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            <Trash2 size={17} />
+                                        </button>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
                 )}
 
