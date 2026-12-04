@@ -32,7 +32,7 @@ export interface checkResult{
     checked_at : Date;
 }
 
-export type checkOutcome = Omit<checkResult, "id" | "monitor_id" | "checked_at">;
+export type CheckOutcome = Omit<checkResult, "id" | "monitor_id" | "checked_at">;
 
 export type CreateMonitorInput =
     Pick<Monitor, "name" | "url"> &
