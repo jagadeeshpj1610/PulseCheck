@@ -27,7 +27,19 @@ const validateEndpoint = (url: string, method: string): URL => {
 const isPublicIp = (ip: string): boolean => {
     try {
         const addr = ipaddr.process(ip)
-        return addr.range() === 'unicast'
+
+        if (addr.range() !== 'unicast') {
+            return false
+        }
+
+        if (addr instanceof ipaddr.IPv6) {
+            return addr.match(
+                ipaddr.IPv6.parse('2000::'),
+                3
+            )
+        }
+
+        return true
     } catch {
         return false
     }
