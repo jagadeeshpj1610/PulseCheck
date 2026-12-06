@@ -1,4 +1,6 @@
 import { Monitor, CheckOutcome } from "../types/models";
+import { Agent, fetch } from "undici";
+import { createPinnedAgent, validateEndpoint } from "../utils/endPointSecurity";
 
 const checkMonitor = async (monitor: Monitor): Promise<CheckOutcome> => {
     const controller = new AbortController();
@@ -6,11 +8,18 @@ const checkMonitor = async (monitor: Monitor): Promise<CheckOutcome> => {
         controller.abort();
     }, monitor.timeout_seconds * 1000);
     const start = performance.now()
+    let agent: Agent | undefined
     try {
-        const response = await fetch(monitor.url, {
-            method: monitor.method,
+        const endpoint = validateEndpoint(monitor.url, monitor.method)
+        agent = await createPinnedAgent(endpoint, controller.signal)
+        controller.signal.throwIfAborted()
+
+
+        const response = await fetch(endpoint, {
+            method: monitor.method.toUpperCase(),
             signal: controller.signal,
-            redirect: 'manual'
+            redirect: 'manual',
+            dispatcher: agent
         })
         const responseTime = Math.round(performance.now() - start)
         await response?.body?.cancel()
@@ -22,16 +31,30 @@ const checkMonitor = async (monitor: Monitor): Promise<CheckOutcome> => {
             error_message: isUp ? null : `Expected status code ${monitor.expected_status_code} but got ${response.status}`
         }
     } catch (error) {
-        const e = error as Error & { cause?: { code?: string } }
-        let message: string
-        if (e.name === 'AbortError') {
+        let message = 'Request failed'
+
+        if (controller.signal.aborted) {
             message = `Timed out after ${monitor.timeout_seconds} seconds`
-        } else {
-            message = e.cause?.code || e.message || 'Request failed'
+        } else if (error instanceof Error) {
+            const cause = error.cause as { code?: string } | undefined
+            message = cause?.code || error.message
         }
-        return { is_up: false, status_code: null, response_time: null, error_message: message }
+
+        return {
+            is_up: false,
+            status_code: null,
+            response_time: null,
+            error_message: message
+        }
     } finally {
         clearTimeout(timer);
+        if (agent) {
+            try {
+                await agent.destroy()
+            } catch (error) {
+                console.error('Failed to destroy check agent', error)
+            }
+        }
     }
 }
 

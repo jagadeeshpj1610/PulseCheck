@@ -4,6 +4,17 @@ import ipaddr from 'ipaddr.js'
 import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
 import { Agent } from 'undici'
+import type { LookupFunction } from 'node:net'
+import { addAbortListener } from 'node:events'
+type ResolvedAddress = {
+    address: string
+    family: number
+}
+
+type HostResolver = (
+    hostname: string,
+    options: { all: true }
+) => Promise<ResolvedAddress[]>
 
 const validateEndpoint = (url: string, method: string): URL => {
     let parsedUrl: URL
@@ -45,18 +56,18 @@ const isPublicIp = (ip: string): boolean => {
     }
 }
 
-const resolveAndValidateHost = async (host: string): Promise<{ address: string; family: number }[]> => {
+const resolveAndValidateHost = async (host: string, resolver : HostResolver = lookup): Promise<ResolvedAddress[]> => {
 
     const hostname = host.replace(/^\[|\]$/g, '')
     const family = isIP(hostname)
 
-    let addresses: { address: string; family: number }[]
+    let addresses: ResolvedAddress[]
 
     if (family !== 0) {
         addresses = [{ address: hostname, family }]
     } else {
         try {
-            addresses = await lookup(hostname, { all: true })
+            addresses = await resolver(hostname, { all: true })
         } catch (error) {
             const message = error instanceof Error
                 ? error.message
@@ -79,37 +90,76 @@ const resolveAndValidateHost = async (host: string): Promise<{ address: string; 
     return addresses
 }
 
-const createPinnedAgent = async (endpoint: URL): Promise<Agent> => {
-    const addresses = await resolveAndValidateHost(endpoint.hostname)
+const createPinnedAgent = async (
+    endpoint: URL,
+    signal?: AbortSignal
+): Promise<Agent> => {
+
+    signal?.throwIfAborted()
+
+    const resolution = resolveAndValidateHost(endpoint.hostname)
+
+    const addresses = signal
+        ? await withAbort(resolution, signal)
+        : await resolution
+
+    signal?.throwIfAborted()
 
     return new Agent({
         connect: {
-            lookup: (_hostname, options, callback) => {
-                const candidates = addresses.filter(
-                    addr => !options.family ||
-                        addr.family === options.family
-                )
-
-                const selected = candidates[0]
-
-                if (!selected) {
-                    callback(
-                        new Error('No validated IP for requested family'),
-                        '',
-                        0
-                    )
-                    return
-                }
-
-                if (options.all) {
-                    callback(null, candidates)
-                    return
-                }
-
-                callback(null, selected.address, selected.family)
-            }
+            lookup: createPinnedLookup(addresses)
         }
     })
 }
 
-export { validateEndpoint, isPublicIp, resolveAndValidateHost, createPinnedAgent }
+const createPinnedLookup = (
+    addresses: ResolvedAddress[]
+): LookupFunction => {
+    return (_hostname, options, callback) => {
+        const candidates = addresses.filter(
+            addr => !options.family ||
+                addr.family === options.family
+        )
+
+        const selected = candidates[0]
+
+        if (!selected) {
+            callback(
+                new Error('No validated IP for requested family'),
+                '',
+                0
+            )
+            return
+        }
+
+        if (options.all) {
+            callback(null, candidates)
+            return
+        }
+
+        callback(null, selected.address, selected.family)
+    }
+}
+
+const withAbort = async <T>(
+    promise: Promise<T>,
+    signal: AbortSignal
+): Promise<T> => {
+    signal.throwIfAborted()
+
+    let subscription: ReturnType<typeof addAbortListener> | undefined
+
+    try {
+        const aborted = new Promise<never>((_, reject) => {
+            subscription = addAbortListener(signal, () => {
+                reject(signal.reason)
+            })
+        })
+
+        return await Promise.race([promise, aborted])
+    } finally {
+        subscription?.[Symbol.dispose]()
+    }
+}
+
+export { validateEndpoint, isPublicIp, resolveAndValidateHost, createPinnedAgent, createPinnedLookup, withAbort }
