@@ -1,5 +1,6 @@
 
 const allowedMethods = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'])
+import ipaddr from 'ipaddr.js'
 
 const validateEndpoint = (url: string, method: string): URL => {
     let parsedUrl: URL
@@ -20,4 +21,13 @@ const validateEndpoint = (url: string, method: string): URL => {
     return parsedUrl
 }
 
-export { validateEndpoint }
+const isPublicIp = (ip: string): boolean => {
+    try {
+        const addr = ipaddr.process(ip)
+        return addr.range() === 'unicast'
+    } catch {
+        return false
+    }
+}
+
+export { validateEndpoint, isPublicIp }
