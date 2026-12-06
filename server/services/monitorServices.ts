@@ -119,7 +119,7 @@ const getDueMonitors = async (): Promise<Monitor[]> => {
     const result = await pool.query<Monitor>(
         `SELECT * FROM monitors
         WHERE is_active = true AND (last_checked_at IS NULL OR last_checked_at + 
-                interval_seconds * INTERVAL '1 second' <= NOW() ORDER BY last_checked_at ASC NULLS FIRST)`
+                interval_seconds * INTERVAL '1 second' <= NOW()) ORDER BY last_checked_at ASC NULLS FIRST`
     )
     return result.rows
 }
