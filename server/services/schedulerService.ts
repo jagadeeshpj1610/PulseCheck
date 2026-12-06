@@ -2,7 +2,7 @@ import { getDueMonitors } from "./monitorServices";
 import { checkMonitor } from "./checkService";
 import { saveCheckResult } from "./checkResultService";
 
-const runschedulerCycle = async () :Promise<void> => {
+const runschedulerCycle = async (): Promise<void> => {
     const dueMonitors = await getDueMonitors();
 
     for (const monitor of dueMonitors) {
@@ -16,4 +16,26 @@ const runschedulerCycle = async () :Promise<void> => {
     }
 }
 
-export { runschedulerCycle }
+const POLLING_INTERVAL = 5000
+
+let isRunning = false
+
+const startScheduler = (): void => {
+    if (isRunning) return
+    isRunning = true
+    const tick = async (): Promise<void> => {
+        try {
+            await runschedulerCycle()
+        } catch (error) {
+            console.error('Error occurred during scheduler cycle:', error)
+        } finally {
+            setTimeout(tick, POLLING_INTERVAL)
+        }
+    }
+    console.log('Monitoring scheduler started');
+
+    void tick()
+}
+
+
+export { runschedulerCycle, startScheduler }
