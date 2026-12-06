@@ -22,6 +22,18 @@ export interface Monitor {
     updated_at: Date;
 }
 
+export interface checkResult{
+    id : string;
+    monitor_id : string;
+    is_up : boolean;
+    status_code: number | null;
+    response_time : number | null;
+    error_message : string | null;
+    checked_at : Date;
+}
+
+export type CheckOutcome = Omit<checkResult, "id" | "monitor_id" | "checked_at">;
+
 export type CreateMonitorInput =
     Pick<Monitor, "name" | "url"> &
     Partial<Pick<Monitor,
