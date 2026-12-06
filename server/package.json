@@ -19,7 +19,8 @@
     "express": "^5.2.1",
     "ipaddr.js": "^2.5.0",
     "jsonwebtoken": "^9.0.3",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "undici": "^8.14.1"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

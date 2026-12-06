@@ -3,6 +3,7 @@ const allowedMethods = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']
 import ipaddr from 'ipaddr.js'
 import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
+import { Agent } from 'undici'
 
 const validateEndpoint = (url: string, method: string): URL => {
     let parsedUrl: URL
@@ -32,7 +33,7 @@ const isPublicIp = (ip: string): boolean => {
     }
 }
 
-const resolveAndValidateHost = async ( host: string): Promise<{ address: string; family: number }[]> => {
+const resolveAndValidateHost = async (host: string): Promise<{ address: string; family: number }[]> => {
 
     const hostname = host.replace(/^\[|\]$/g, '')
     const family = isIP(hostname)
@@ -66,4 +67,37 @@ const resolveAndValidateHost = async ( host: string): Promise<{ address: string;
     return addresses
 }
 
-export { validateEndpoint, isPublicIp, resolveAndValidateHost }
+const createPinnedAgent = async (endpoint: URL): Promise<Agent> => {
+    const addresses = await resolveAndValidateHost(endpoint.hostname)
+
+    return new Agent({
+        connect: {
+            lookup: (_hostname, options, callback) => {
+                const candidates = addresses.filter(
+                    addr => !options.family ||
+                        addr.family === options.family
+                )
+
+                const selected = candidates[0]
+
+                if (!selected) {
+                    callback(
+                        new Error('No validated IP for requested family'),
+                        '',
+                        0
+                    )
+                    return
+                }
+
+                if (options.all) {
+                    callback(null, candidates)
+                    return
+                }
+
+                callback(null, selected.address, selected.family)
+            }
+        }
+    })
+}
+
+export { validateEndpoint, isPublicIp, resolveAndValidateHost, createPinnedAgent }
