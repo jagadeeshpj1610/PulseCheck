@@ -1,4 +1,5 @@
 import { pool } from '../config/dbConnection'
+import { use } from '../routes/authRoutes'
 import { checkResult, CheckOutcome } from '../types/models'
 
 const saveCheckResult = async (monitorId: string, outcome: CheckOutcome): Promise<checkResult> => {
@@ -35,4 +36,17 @@ const saveCheckResult = async (monitorId: string, outcome: CheckOutcome): Promis
     }
 }
 
-export { saveCheckResult }
+const getCheckHistory = async (monitorId: string, userId: string, limit: number, offset: number): Promise<checkResult[]> => {
+    const result = await pool.query<checkResult>(
+        `SELECT cr.*
+        FROM check_results cr
+        INNER JOIN monitors m ON cr.monitor_id = m.id
+        WHERE cr.monitor_id = $1
+        AND m.user_id = $2
+        ORDER BY cr.checked_at DESC, cr.id DESC
+        LIMIT $3 OFFSET $4;`, [monitorId, userId, limit, offset]
+    )
+    return result.rows
+}
+
+export { saveCheckResult, getCheckHistory }
