@@ -8,6 +8,8 @@ const CONCURRENCY_LIMIT = 5;
 const BATCH_LIMIT = 100;
 
 let isRunning = false;
+let schedulerTimer: ReturnType<typeof setTimeout> | null = null;
+let currentCycle: Promise<void> | null = null;
 
 const runschedulerCycle = async (): Promise<void> => {
     const start = performance.now();
@@ -45,19 +47,29 @@ const runschedulerCycle = async (): Promise<void> => {
 };
 
 const startScheduler = (): void => {
-    if (isRunning) return;
+    if (isRunning || currentCycle !== null) return;
 
     isRunning = true;
 
     const tick = async (): Promise<void> => {
+        schedulerTimer = null;
+
+        if (!isRunning) return;
+
         try {
-            await runschedulerCycle();
+            currentCycle = runschedulerCycle();
+
+            await currentCycle;
 
         } catch (error) {
-            console.error('Error occurred during scheduler cycle:', error);
+            console.error('Scheduler cycle failed:', error);
 
         } finally {
-            setTimeout(tick, POLLING_INTERVAL);
+            currentCycle = null;
+
+            if (isRunning) {
+                schedulerTimer = setTimeout(tick, POLLING_INTERVAL);
+            }
         }
     };
 
@@ -65,6 +77,7 @@ const startScheduler = (): void => {
 
     void tick();
 };
+
 const processMonitor = async (monitor: Monitor): Promise<void> => {
     try {
         const outcome = await checkMonitor(monitor);
@@ -74,4 +87,28 @@ const processMonitor = async (monitor: Monitor): Promise<void> => {
         console.error(`Failed to process monitor: ${monitor.id}`, error);
     }
 };
-export { runschedulerCycle, startScheduler, processMonitor };
+
+const stopScheduler = async (): Promise<void> => {
+    isRunning = false;
+
+    if (schedulerTimer !== null) {
+        clearTimeout(schedulerTimer);
+        schedulerTimer = null;
+    }
+
+    console.log('Scheduler stop requested');
+
+    if (currentCycle !== null) {
+        console.log('Waiting for current cycle to finish...');
+
+        try {
+            await currentCycle;
+        } catch (error) {
+            console.error('Cycle failed during shutdown:', error);
+        }
+    }
+
+    console.log('Monitoring scheduler stopped');
+};
+
+export { runschedulerCycle, startScheduler, processMonitor, stopScheduler };
