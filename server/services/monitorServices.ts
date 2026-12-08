@@ -57,12 +57,12 @@ import { pool } from "../config/dbConnection";
 import { Monitor, CreateMonitorInput, UpdateMonitorInput } from "../types/models";
 
 const createMonitor = async (userId: string, data: CreateMonitorInput): Promise<Monitor> => {
-    const { name, url, method, interval_seconds, timeout_seconds, expected_status_code } = data
+    const { name, url, method, interval_seconds, timeout_seconds, expected_status_code, is_active } = data
     const result = await pool.query<Monitor>(
         `INSERT INTO monitors (user_id, name, url, method, interval_seconds, timeout_seconds, expected_status_code)
-            VALUES ($1, $2, $3, COALESCE($4, 'GET'), COALESCE($5, 300), COALESCE($6, 10), COALESCE($7, 200))
+            VALUES ($1, $2, $3, COALESCE($4, 'GET'), COALESCE($5, 300), COALESCE($6, 10), COALESCE($7, 200)), COALESCE($8, true)
             RETURNING *`,
-        [userId, name, url, method, interval_seconds, timeout_seconds, expected_status_code]
+        [userId, name, url, method, interval_seconds, timeout_seconds, expected_status_code, is_active]
     )
     return result.rows[0]
 }

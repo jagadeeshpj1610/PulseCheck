@@ -40,7 +40,8 @@ export type CreateMonitorInput =
         "method" |
         "interval_seconds" |
         "timeout_seconds" |
-        "expected_status_code"
+        "expected_status_code" |
+        "is_active"
     >>;
 
 export type UpdateMonitorInput = Partial<CreateMonitorInput>;

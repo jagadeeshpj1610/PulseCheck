@@ -13,7 +13,7 @@ const validateMonitorId = (req: Request, res: Response, next: NextFunction): voi
 }
 
 const validateCreateMonitor = (req: Request, res: Response, next: NextFunction): void => {
-    const { name, url, method, interval_seconds, timeout_seconds, expected_status_code } = req.body || {}
+    const { name, url, method, interval_seconds, timeout_seconds, expected_status_code, is_active } = req.body || {}
     const errors: string[] = [];
     if (typeof name !== 'string' || name.trim().length < 1 || name.trim().length > 100) {
         errors.push('Name is required (max 100 characters)')
@@ -39,6 +39,10 @@ const validateCreateMonitor = (req: Request, res: Response, next: NextFunction):
     }
     if (expected_status_code !== undefined && (!Number.isInteger(expected_status_code) || expected_status_code < 100 || expected_status_code > 599)) {
         errors.push('Expected status code must be a whole number from 100 to 599')
+    }
+    if (is_active !== undefined && typeof is_active !== 'boolean') {
+
+        errors.push('is_active must be a boolean')
     }
     if (errors.length > 0) {
         res.status(400).json({ success: false, message: "Validation failed", errors });
