@@ -71,6 +71,7 @@
 
 import { Request, Response } from 'express'
 import { createMonitor, listMonitors, getMonitorById, updateMonitor, deleteMonitor, setMonitorStatus } from '../services/monitorServices'
+import { getCheckHistory } from '../services/checkResultService'
 
 const create = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -150,22 +151,40 @@ const deleteTheMonitor = async (req: Request, res: Response): Promise<void> => {
 const updateMonitorStatus = async (req: Request, res: Response): Promise<void> => {
     try {
         const id = req.params.id as string;
-        const {is_active} = req.body || {}
+        const { is_active } = req.body || {}
         if (typeof is_active !== 'boolean') {
-            res.status(400).json({ success : false,  message : "is_active must be true or false"})
-            return
-        }   
-        const monitor = await setMonitorStatus(id, req.user!.id,  is_active)
-        if (!monitor) {
-            res.status(404).json({success:false, message : "Monitor not found"})
+            res.status(400).json({ success: false, message: "is_active must be true or false" })
             return
         }
-        res.status(200).json({success : true, message: is_active ? "Monitor enabled" : "Monitor disabled", data : monitor})
+        const monitor = await setMonitorStatus(id, req.user!.id, is_active)
+        if (!monitor) {
+            res.status(404).json({ success: false, message: "Monitor not found" })
+            return
+        }
+        res.status(200).json({ success: true, message: is_active ? "Monitor enabled" : "Monitor disabled", data: monitor })
     } catch (error) {
         const e = error as Error
         console.error("update monitor status failed:", e.message)
-        res.status(500).json({success : false, message : "Something went wrong"})
+        res.status(500).json({ success: false, message: "Something went wrong" })
     }
 }
 
-export { create, list, getOneMonitor, updateTheMonitor, deleteTheMonitor, updateMonitorStatus }
+const getCheckedHistory = async (req: Request, res: Response): Promise<void> => {
+    const monitorId = req.params.id as string;
+    const userId = req.user!.id;
+    if (!userId) {
+        res.status(401).json({ success: false, message: "Unauthorized" });
+        return;
+    }
+    const monitor = await getMonitorById(monitorId, userId);
+    if (!monitor) {
+        res.status(404).json({ success: false, message: "Monitor not found" });
+        return;
+    }
+    const limit = Number(req.query.limit ?? 20);
+    const offset = Number(req.query.offset ?? 0)
+    const results = await getCheckHistory(monitorId, userId, limit, offset)
+    res.status(200).json({ success: true, data: results, pagination: { limit, offset, count : results.length } })
+}
+
+export { create, list, getOneMonitor, updateTheMonitor, deleteTheMonitor, updateMonitorStatus, getCheckedHistory }
