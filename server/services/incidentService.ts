@@ -66,4 +66,20 @@ const getIncidents = async (userId: string, filters: IncidentQueryInput): Promis
     return result.rows
 }
 
-export { hasContinousFailures, createIncident, resolveIncident, evaluateIncident, getIncidents }
+const getIncidentById = async (incidentId: string, userId: string): Promise<IncidentWithMonitor | null> => {
+
+    const result = await pool.query<IncidentWithMonitor>(
+        `SELECT
+            i.*,
+            m.name AS monitor_name,
+            m.url AS monitor_url
+         FROM incidents i
+         INNER JOIN monitors m ON i.monitor_id = m.id
+         WHERE i.id = $1 AND m.user_id = $2`,
+        [incidentId, userId]
+    );
+
+    return result.rows[0] ?? null;
+};
+
+export { hasContinousFailures, createIncident, resolveIncident, evaluateIncident, getIncidents, getIncidentById }
