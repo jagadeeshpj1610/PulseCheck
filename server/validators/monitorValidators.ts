@@ -88,4 +88,48 @@ const validateUpdateMonitor = (req: Request, res: Response, next: NextFunction):
     next();
 }
 
-export { validateMonitorId, validateCreateMonitor, validateUpdateMonitor }
+const validateCheckHistoryQuery = (
+    req: Request,
+    res: Response,
+    next: NextFunction
+): void => {
+
+    const rawLimit = req.query.limit ?? '20'
+    const rawOffset = req.query.offset ?? '0'
+
+    if (
+        typeof rawLimit !== 'string' ||
+        typeof rawOffset !== 'string' ||
+        !/^\d+$/.test(rawLimit) ||
+        !/^\d+$/.test(rawOffset)
+    ) {
+        res.status(400).json({
+            success: false,
+            message: 'Invalid pagination parameters'
+        })
+        return
+    }
+
+    const limit = Number(rawLimit)
+    const offset = Number(rawOffset)
+
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+        res.status(400).json({
+            success: false,
+            message: 'Limit must be an integer between 1 and 100'
+        })
+        return
+    }
+
+    if (!Number.isSafeInteger(offset) || offset < 0) {
+        res.status(400).json({
+            success: false,
+            message: 'Offset must be a non-negative integer'
+        })
+        return
+    }
+
+    next()
+}
+
+export { validateMonitorId, validateCreateMonitor, validateUpdateMonitor, validateCheckHistoryQuery }
