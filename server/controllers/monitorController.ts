@@ -75,10 +75,10 @@ import { getCheckHistory } from '../services/checkResultService'
 
 const create = async (req: Request, res: Response): Promise<void> => {
     try {
-        const { name, url, method, interval_seconds, timeout_seconds, expected_status_code } = req.body || {}
+        const { name, url, method, interval_seconds, timeout_seconds, expected_status_code, is_active } = req.body || {}
 
         const monitor = await createMonitor(req.user!.id, {
-            name, url, method, interval_seconds, timeout_seconds, expected_status_code
+            name, url, method, interval_seconds, timeout_seconds, expected_status_code, is_active
         })
 
         res.status(201).json({ success: true, message: 'Monitor created', data: monitor })
