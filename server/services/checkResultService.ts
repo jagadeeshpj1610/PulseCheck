@@ -1,11 +1,21 @@
 import { pool } from '../config/dbConnection'
-import { use } from '../routes/authRoutes'
 import { checkResult, CheckOutcome } from '../types/models'
+import { evaluateIncident } from './incidentService'
 
 const saveCheckResult = async (monitorId: string, outcome: CheckOutcome): Promise<checkResult> => {
     const client = await pool.connect()
     try {
         await client.query('BEGIN')
+        const monitorResult = await client.query(
+            `SELECT id FROM monitors
+            WHERE id = $1
+            FOR UPDATE`,
+            [monitorId]
+        );
+
+        if (monitorResult.rows.length === 0) {
+            throw new Error('Monitor not found');
+        }
         const result = await client.query<checkResult>(
             `INSERT INTO check_results (monitor_id, is_up, status_code, response_time, error_message, checked_at)
              VALUES ($1, $2, $3, $4, $5, NOW())
@@ -24,6 +34,8 @@ const saveCheckResult = async (monitorId: string, outcome: CheckOutcome): Promis
             WHERE id = $1`,
             [monitorId]
         )
+
+        await evaluateIncident(client, monitorId, outcome.is_up, outcome.error_message);
 
         await client.query('COMMIT')
 
