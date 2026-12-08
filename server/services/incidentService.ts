@@ -36,4 +36,15 @@ const resolveIncident = async (client: PoolClient, monitorId: string): Promise<I
     return result.rows[0] ?? null
 }
 
-export { hasContinousFailures, createIncident, resolveIncident }
+const evaluateIncident = async (client: PoolClient, monitorId: string, isUp: boolean, errorMessage: string | null): Promise<void> => {
+    if (isUp) {
+        await resolveIncident(client, monitorId);
+        return;
+    }
+    const consecutiveFailures = await hasContinousFailures(client, monitorId);
+    if (consecutiveFailures) {
+        await createIncident(client, monitorId, errorMessage);
+    }
+};
+
+export { hasContinousFailures, createIncident, resolveIncident, evaluateIncident }
