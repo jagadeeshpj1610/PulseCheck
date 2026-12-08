@@ -1,6 +1,6 @@
 import type { PoolClient } from "pg";
-import type { Incident } from "../types/models";
-import { Pool } from "undici";
+import type { Incident, IncidentQueryInput, IncidentWithMonitor } from "../types/models";
+import { pool } from "../config/dbConnection";
 
 const FAILURE_THRESHOLD = 3;
 
@@ -47,4 +47,23 @@ const evaluateIncident = async (client: PoolClient, monitorId: string, isUp: boo
     }
 };
 
-export { hasContinousFailures, createIncident, resolveIncident, evaluateIncident }
+const getIncidents = async (userId: string, filters: IncidentQueryInput): Promise<IncidentWithMonitor[]> => {
+    const { status, monitor_id, limit, offset } = filters
+    const result = await pool.query<IncidentWithMonitor>(
+        `SELECT
+            i.*,
+            m.name AS monitor_name,
+            m.url AS monitor_url
+         FROM incidents i
+         INNER JOIN monitors m ON i.monitor_id = m.id
+         WHERE m.user_id = $1
+           AND ($2::varchar IS NULL OR i.status = $2)
+           AND ($3::uuid IS NULL OR i.monitor_id = $3)
+         ORDER BY i.started_at DESC, i.id DESC
+         LIMIT $4 OFFSET $5`,
+        [userId, status ?? null, monitor_id ?? null, limit, offset]
+    )
+    return result.rows
+}
+
+export { hasContinousFailures, createIncident, resolveIncident, evaluateIncident, getIncidents }
