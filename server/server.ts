@@ -4,23 +4,53 @@ import config from './config'
 import { testConnection } from './config/dbConnection'
 import authRoutes from './routes/authRoutes'
 import monitorRoutes from './routes/monitorRoutes'
+import { startScheduler, stopScheduler } from './services/schedulerService'
+import type { Server } from 'node:http'
+import { pool } from './config/dbConnection'
 
 
 const app = express()
+let server: Server | null = null
+let isShuttingDown = false
 
 app.use(cors())
 app.use(express.json())
 
-const start = async () => {
+const start = async (): Promise<void> => {
     try {
         await testConnection()
-        console.log("database connection successful");
-        app.listen(Number(config.PORT), () => {
+
+        if (isShuttingDown) return
+
+        console.log('Database connection successful')
+
+        server = app.listen(Number(config.PORT))
+
+        server.once('listening', () => {
+            if (isShuttingDown) return
+
             console.log(`Server is running on port ${config.PORT}`)
+
+            if (process.env.SCHEDULER_ENABLED === 'true') {
+                startScheduler()
+            } else {
+                console.log('Monitoring scheduler disabled')
+            }
         })
+
+        server.on('error', (error: NodeJS.ErrnoException) => {
+            console.error('HTTP server error:', error.code || error.message)
+
+            process.exitCode = 1
+
+            void shutdown('SERVER_ERROR')
+        })
+
     } catch (error) {
         const e = error as Error & { code?: string }
-        console.error('Database connection failed:', error.code || error.message || error)
+
+        console.error('Server startup failed:', e.code || e.message || e)
+
         process.exit(1)
     }
 }
@@ -45,10 +75,80 @@ app.use((req: Request, res: Response) => {
 
 app.use((err: Error & { type?: string }, req: Request, res: Response, next: NextFunction) => {
     if (err.type === 'entity.parse.failed') {
-        res.status(400).json({ success: false, message: 'Invalid JSON body' })
+        res.status(400).json({
+            success: false,
+            message: 'Invalid JSON body'
+        })
+        return
     }
+
     console.error('Unhandled error:', err.message)
-    res.status(500).json({ success: false, message: 'Something went wrong' })
+
+    res.status(500).json({
+        success: false,
+        message: 'Something went wrong'
+    })
+})
+
+const closeServer = async (): Promise<void> => {
+    if (!server || !server.listening) return
+
+    const httpServer = server
+
+    return new Promise<void>((resolve, reject) => {
+
+        const timer = setTimeout(() => {
+            console.warn(
+                'HTTP shutdown timeout. Closing remaining connections...'
+            )
+
+            httpServer.closeAllConnections()
+        }, 10000)
+
+        httpServer.close((error) => {
+            clearTimeout(timer)
+
+            if (error) {
+                reject(error)
+                return
+            }
+
+            console.log('HTTP server closed')
+            resolve()
+        })
+    })
+}
+
+const shutdown = async (signal: string): Promise<void> => {
+    if (isShuttingDown) return
+
+    isShuttingDown = true
+
+    console.log(`\nReceived ${signal}. Shutting down...`)
+
+    try {
+        await Promise.all([
+            closeServer(),
+            stopScheduler()
+        ])
+
+        await pool.end()
+
+        console.log('Database connections closed')
+        console.log('Graceful shutdown completed')
+
+    } catch (error) {
+        console.error('Shutdown failed:', error)
+        process.exitCode = 1
+    }
+}
+
+process.on('SIGINT', () => {
+    void shutdown('SIGINT')
+})
+
+process.on('SIGTERM', () => {
+    void shutdown('SIGTERM')
 })
 
 start()
