@@ -27,7 +27,7 @@ const resolveIncident = async (client: PoolClient, monitorId: string): Promise<I
     const result = await client.query<Incident>(
         `UPDATE incidents
          SET status = 'RESOLVED',
-             resolved_at = NOW()
+             resolved_at = clock_timestamp()
          WHERE monitor_id = $1
          AND status = 'OPEN'
          RETURNING *`,

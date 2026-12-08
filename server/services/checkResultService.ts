@@ -18,7 +18,7 @@ const saveCheckResult = async (monitorId: string, outcome: CheckOutcome): Promis
         }
         const result = await client.query<checkResult>(
             `INSERT INTO check_results (monitor_id, is_up, status_code, response_time, error_message, checked_at)
-             VALUES ($1, $2, $3, $4, $5, NOW())
+             VALUES ($1, $2, $3, $4, $5, clock_timestamp())
              RETURNING *`,
             [monitorId, outcome.is_up, outcome.status_code, outcome.response_time, outcome.error_message]
         )
@@ -30,9 +30,10 @@ const saveCheckResult = async (monitorId: string, outcome: CheckOutcome): Promis
 
         await client.query(
             `UPDATE monitors
-            SET last_checked_at = NOW()
+            SET last_checked_at = (
+            SELECT checked_at FROM check_results WHERE id = $2)
             WHERE id = $1`,
-            [monitorId]
+            [monitorId, savedResult.id]
         )
 
         await evaluateIncident(client, monitorId, outcome.is_up, outcome.error_message);
