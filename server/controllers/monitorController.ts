@@ -128,14 +128,18 @@ const updateTheMonitor = async (req: Request, res: Response): Promise<void> => {
         const { name, url, method, interval_seconds, timeout_seconds, expected_status_code } = req.body || {}
         const monitor = await updateMonitor(req.user.id, req.params.id as string, { name, url, method, interval_seconds, timeout_seconds, expected_status_code })
         if (!monitor) {
-            res.status(404).json({ message: "monitor not found" })
+            res.status(404).json({ success: false, message: "monitor not found" })
             return
         }
         res.status(200).json({ success: true, message: "monitor updated", data: monitor })
     } catch (error) {
-        const e = error as Error
-        console.error("monitor update is failed:", e.message)
-        res.status(500).json({ success: false, message: "monitor update is failed" })
+        const e = error as Error & { code?: string; constraint?: string; };
+        if (e.code === '23505' && e.constraint === 'monitors_user_url_method_unique') {
+            res.status(409).json({ success: false, message: 'A monitor with this URL and method already exists' });
+            return;
+        }
+        console.error('Update monitor failed:', e.message);
+        res.status(500).json({ success: false, message: 'Something went wrong' });
     }
 }
 
