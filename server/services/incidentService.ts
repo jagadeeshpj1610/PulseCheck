@@ -1,4 +1,6 @@
 import type { PoolClient } from "pg";
+import type { Incident } from "../types/models";
+import { Pool } from "undici";
 
 const FAILURE_THRESHOLD = 3;
 
@@ -8,4 +10,17 @@ const hasContinousFailures = async (client: PoolClient, monitorId: string): Prom
     return (result.rows.length === FAILURE_THRESHOLD && result.rows.every(check => !check.is_up))
 }
 
-export {hasContinousFailures}
+const createIncident = async (client: PoolClient, monitorId: string, errorMessage: string | null): Promise<Incident | null> => {
+    const result = await client.query<Incident>(
+        `INSERT INTO incidents (monitor_id, error_message)
+         VALUES ($1, $2)
+         ON CONFLICT (monitor_id)
+         WHERE status = 'OPEN'
+         DO NOTHING
+         RETURNING *`,
+        [monitorId, errorMessage]
+    )
+    return result.rows[0] ?? null
+}
+
+export { hasContinousFailures, createIncident }
