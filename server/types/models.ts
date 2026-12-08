@@ -57,3 +57,15 @@ export interface Incident {
     error_message: string | null;
     created_at: Date;
 }
+
+export interface IncidentQueryInput {
+    status?: IncidentStatus;
+    monitor_id?: string;
+    limit: number;
+    offset: number;
+}
+
+export interface IncidentWithMonitor extends Incident {
+    monitor_name: string;
+    monitor_url: string;
+}
