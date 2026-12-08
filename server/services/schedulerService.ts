@@ -5,12 +5,13 @@ import type { Monitor } from "../types/models";
 
 const POLLING_INTERVAL = 5000;
 const CONCURRENCY_LIMIT = 5;
+const BATCH_LIMIT = 100;
 
 let isRunning = false;
 
 const runschedulerCycle = async (): Promise<void> => {
     const start = performance.now();
-    const dueMonitors = await getDueMonitors();
+    const dueMonitors = await getDueMonitors(BATCH_LIMIT);
     console.log(`Due monitors: ${dueMonitors.length}`);
     let nextIndex = 0
 
