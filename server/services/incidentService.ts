@@ -23,4 +23,17 @@ const createIncident = async (client: PoolClient, monitorId: string, errorMessag
     return result.rows[0] ?? null
 }
 
-export { hasContinousFailures, createIncident }
+const resolveIncident = async (client: PoolClient, monitorId: string): Promise<Incident | null> => {
+    const result = await client.query<Incident>(
+        `UPDATE incidents
+         SET status = 'RESOLVED',
+             resolved_at = NOW()
+         WHERE monitor_id = $1
+         AND status = 'OPEN'
+         RETURNING *`,
+        [monitorId]
+    )
+    return result.rows[0] ?? null
+}
+
+export { hasContinousFailures, createIncident, resolveIncident }
