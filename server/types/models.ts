@@ -22,14 +22,14 @@ export interface Monitor {
     updated_at: Date;
 }
 
-export interface checkResult{
-    id : string;
-    monitor_id : string;
-    is_up : boolean;
+export interface checkResult {
+    id: string;
+    monitor_id: string;
+    is_up: boolean;
     status_code: number | null;
-    response_time : number | null;
-    error_message : string | null;
-    checked_at : Date;
+    response_time: number | null;
+    error_message: string | null;
+    checked_at: Date;
 }
 
 export type CheckOutcome = Omit<checkResult, "id" | "monitor_id" | "checked_at">;
@@ -40,7 +40,32 @@ export type CreateMonitorInput =
         "method" |
         "interval_seconds" |
         "timeout_seconds" |
-        "expected_status_code"
+        "expected_status_code" |
+        "is_active"
     >>;
 
 export type UpdateMonitorInput = Partial<CreateMonitorInput>;
+
+export type IncidentStatus = 'OPEN' | 'RESOLVED';
+
+export interface Incident {
+    id: string;
+    monitor_id: string;
+    status: IncidentStatus;
+    started_at: Date;
+    resolved_at: Date | null;
+    error_message: string | null;
+    created_at: Date;
+}
+
+export interface IncidentQueryInput {
+    status?: IncidentStatus;
+    monitor_id?: string;
+    limit: number;
+    offset: number;
+}
+
+export interface IncidentWithMonitor extends Incident {
+    monitor_name: string;
+    monitor_url: string;
+}
