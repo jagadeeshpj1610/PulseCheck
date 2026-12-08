@@ -1,0 +1,1 @@
+ALTER TABLE monitors ADD CONSTRAINT monitors_user_url_method_unique UNIQUE (user_id, url, method);

@@ -83,9 +83,15 @@ const create = async (req: Request, res: Response): Promise<void> => {
 
         res.status(201).json({ success: true, message: 'Monitor created', data: monitor })
     } catch (error) {
-        const e = error as Error
-        console.error('Create monitor failed:', e.message)
-        res.status(500).json({ success: false, message: 'Something went wrong' })
+        const e = error as Error & { code?: string; constraint?: string; };
+
+        if (e.code === '23505' && e.constraint === 'monitors_user_url_method_unique') {
+            res.status(409).json({ success: false, message: 'A monitor with this URL and method already exists' });
+            return;
+        }
+        console.error('Create monitor failed:', e.message);
+
+        res.status(500).json({ success: false, message: 'Something went wrong' });
     }
 }
 
@@ -184,7 +190,7 @@ const getCheckedHistory = async (req: Request, res: Response): Promise<void> => 
     const limit = Number(req.query.limit ?? 20);
     const offset = Number(req.query.offset ?? 0)
     const results = await getCheckHistory(monitorId, userId, limit, offset)
-    res.status(200).json({ success: true, data: results, pagination: { limit, offset, count : results.length } })
+    res.status(200).json({ success: true, data: results, pagination: { limit, offset, count: results.length } })
 }
 
 export { create, list, getOneMonitor, updateTheMonitor, deleteTheMonitor, updateMonitorStatus, getCheckedHistory }
