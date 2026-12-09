@@ -97,3 +97,9 @@ export interface DashboardSummary {
     performance: PerformanceStats;
     incidents: IncidentStats;
 }
+
+export interface UptimeTrendPoint {
+    timestamp: Date;
+    uptime_percentage: number | null;
+    total_checks: number;
+}
