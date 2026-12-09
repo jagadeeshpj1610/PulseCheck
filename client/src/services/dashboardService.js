@@ -11,7 +11,7 @@ const getUptimeTrend = async () => {
 };
 
 const getResponseTimeTrend = async () => {
-    const response = await api.get("/dashboard/response-time");
+    const response = await api.get("/dashboard/responsetime");
     return response.data;
 };
 
