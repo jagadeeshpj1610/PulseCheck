@@ -103,3 +103,9 @@ export interface UptimeTrendPoint {
     uptime_percentage: number | null;
     total_checks: number;
 }
+
+export interface UptimeTrend {
+    period: "7d";
+    granularity: "day";
+    points: UptimeTrendPoint[];
+}

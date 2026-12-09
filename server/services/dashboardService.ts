@@ -1,6 +1,5 @@
 import { pool } from '../config/dbConnection'
-import { use } from '../routes/authRoutes';
-import type { MonitorStats, PerformanceStats, IncidentStats, DashboardSummary } from '../types/models'
+import type { MonitorStats, PerformanceStats, IncidentStats, DashboardSummary, UptimeTrend, UptimeTrendPoint } from '../types/models'
 
 const getMonitorStats = async (userId: string): Promise<MonitorStats> => {
     const result = await pool.query<MonitorStats>(`
@@ -44,4 +43,63 @@ const getDashboardSummary = async (userId: string): Promise<DashboardSummary> =>
     return { monitors, performance, incidents }
 }
 
-export { getMonitorStats, getPerformanceStats, getIncidentStats, getDashboardSummary }
+const getUptimeTrend = async (
+    userId: string
+): Promise<UptimeTrend> => {
+
+    const result = await pool.query<UptimeTrendPoint>(
+        `WITH bounds AS (
+            SELECT DATE_TRUNC(
+                'day', NOW() AT TIME ZONE 'UTC'
+            ) AS today
+        ),
+        days AS (
+            SELECT GENERATE_SERIES(
+                today - INTERVAL '6 days',
+                today,
+                INTERVAL '1 day'
+            ) AS day
+            FROM bounds
+        ),
+        daily_stats AS (
+            SELECT
+                DATE_TRUNC(
+                    'day', cr.checked_at AT TIME ZONE 'UTC'
+                ) AS day,
+                ROUND(
+                    100.0 * COUNT(*) FILTER (
+                        WHERE cr.is_up = true
+                    ) / COUNT(*),
+                    2
+                )::float8 AS uptime_percentage,
+                COUNT(*)::int AS total_checks
+            FROM check_results cr
+            INNER JOIN monitors m
+                ON cr.monitor_id = m.id
+            CROSS JOIN bounds b
+            WHERE m.user_id = $1
+                AND cr.checked_at >= (
+                    (b.today - INTERVAL '6 days')
+                    AT TIME ZONE 'UTC'
+                )
+                AND cr.checked_at <= NOW()
+            GROUP BY 1
+        )
+        SELECT
+            d.day AT TIME ZONE 'UTC' AS timestamp,
+            s.uptime_percentage,
+            COALESCE(s.total_checks, 0) AS total_checks
+        FROM days d
+        LEFT JOIN daily_stats s ON d.day = s.day
+        ORDER BY d.day ASC`,
+        [userId]
+    );
+
+    return {
+        period: "7d",
+        granularity: "day",
+        points: result.rows
+    };
+};
+
+export { getMonitorStats, getPerformanceStats, getIncidentStats, getDashboardSummary, getUptimeTrend }
