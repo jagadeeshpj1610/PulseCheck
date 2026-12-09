@@ -1,5 +1,5 @@
 import { pool } from '../config/dbConnection'
-import type { MonitorStats } from '../types/models'
+import type { MonitorStats, PerformanceStats } from '../types/models'
 
 const getMonitorStats = async (userId: string): Promise<MonitorStats> => {
     const result = await pool.query<MonitorStats>(`
@@ -18,4 +18,14 @@ const getMonitorStats = async (userId: string): Promise<MonitorStats> => {
     return result.rows[0]!
 }
 
-export { getMonitorStats }
+const getPerformanceStats = async(userId : string):Promise<PerformanceStats> => {
+    const result = await pool.query<PerformanceStats>(`
+        SELECT 
+        ROUND(100.0 * COUNT(*) FILTER (WHERE cr.is_up = true) / NULLIF(COUNT(*), 0), 2)::float8 AS uptime_percentage,
+        ROUND(AVG(cr.response_time))::float8 AS avg_response_time, COUNT(*)::int AS total_checks, '24h' AS period FROM check_results cr
+        INNER JOIN monitors m ON cr.monitor_id = m.id WHERE m.user_id = $1 AND cr.checked_at >= NOW() - INTERVAL '24 hours
+        `, [userId]);
+        return result.rows[0]!;
+}
+
+export { getMonitorStats, getPerformanceStats }
