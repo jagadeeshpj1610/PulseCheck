@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { getDashboardSummary, getUptimeTrend } from "../services/dashboardService";
+import { getDashboardSummary, getUptimeTrend, getResponseTimeTrend } from "../services/dashboardService";
 
 const getDashboardSummaryController = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -16,11 +16,22 @@ const getUptimeTrendController = async (req: Request, res: Response): Promise<vo
     try {
         const userId = req.user!.id;
         const trend = await getUptimeTrend(userId)
-        res.status(200).json({success : true, data : trend})
+        res.status(200).json({ success: true, data: trend })
     } catch (error) {
         console.error("Uptime trend Failed:", error);
-        res.status(500).json({success : false, message : "Failed to retrive the uptime trend"})
+        res.status(500).json({ success: false, message: "Failed to retrive the uptime trend" })
     }
 }
 
-export { getDashboardSummaryController, getUptimeTrendController };
+const getResponseTimeTrendController = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const userId = req.user!.id;
+        const trend = await getResponseTimeTrend(userId);
+        res.status(200).json({ success: true, data: trend });
+    } catch (error) {
+        console.error("Response time trend failed:", error);
+        res.status(500).json({ success: false, message: "Failed to retrieve response time trend" });
+    }
+};
+
+export { getDashboardSummaryController, getUptimeTrendController, getResponseTimeTrendController };
