@@ -109,3 +109,15 @@ export interface UptimeTrend {
     granularity: "day";
     points: UptimeTrendPoint[];
 }
+
+export interface ResponseTimeTrendPoint {
+    timestamp: Date;
+    avg_response_time: number | null;
+    total_checks: number;
+}
+
+export interface ResponseTimeTrend {
+    period: "7d";
+    granularity: "day";
+    points: ResponseTimeTrendPoint[];
+}
