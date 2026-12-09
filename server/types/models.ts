@@ -69,3 +69,31 @@ export interface IncidentWithMonitor extends Incident {
     monitor_name: string;
     monitor_url: string;
 }
+
+export interface MonitorStats {
+    total: number;
+    active: number;
+    paused: number;
+    operational: number;
+    down: number;
+    pending: number;
+}
+
+export interface PerformanceStats {
+    uptime_percentage: number | null;
+    avg_response_time: number | null;
+    total_checks: number;
+    period: "24h";
+}
+
+export interface IncidentStats {
+    total: number;
+    open: number;
+    resolved: number;
+}
+
+export interface DashboardSummary {
+    monitors: MonitorStats;
+    performance: PerformanceStats;
+    incidents: IncidentStats;
+}
