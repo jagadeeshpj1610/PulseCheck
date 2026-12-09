@@ -5,6 +5,7 @@ import { testConnection } from './config/dbConnection'
 import authRoutes from './routes/authRoutes'
 import monitorRoutes from './routes/monitorRoutes'
 import incidentRoutes from "./routes/incidentRoutes";
+import dashboardRoutes from "./routes/dashboardRoutes"
 import { startScheduler, stopScheduler } from './services/schedulerService'
 import type { Server } from 'node:http'
 import { pool } from './config/dbConnection'
@@ -70,6 +71,7 @@ app.get('/health', async (req: Request, res: Response): Promise<void> => {
 app.use('/auth', authRoutes)
 app.use('/monitors', monitorRoutes)
 app.use("/incidents", incidentRoutes);
+app.use("/dashboard", dashboardRoutes)
 
 app.use((req: Request, res: Response) => {
     res.status(404).json({ success: false, message: 'Route not found' })
