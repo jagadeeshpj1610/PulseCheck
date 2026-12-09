@@ -1,5 +1,5 @@
 import { pool } from '../config/dbConnection'
-import type { MonitorStats, PerformanceStats, IncidentStats, DashboardSummary, UptimeTrend, UptimeTrendPoint } from '../types/models'
+import type { MonitorStats, PerformanceStats, IncidentStats, DashboardSummary, UptimeTrend, UptimeTrendPoint, ResponseTimeTrend, ResponseTimeTrendPoint } from '../types/models'
 
 const getMonitorStats = async (userId: string): Promise<MonitorStats> => {
     const result = await pool.query<MonitorStats>(`
@@ -102,4 +102,56 @@ const getUptimeTrend = async (
     };
 };
 
-export { getMonitorStats, getPerformanceStats, getIncidentStats, getDashboardSummary, getUptimeTrend }
+const getResponseTimeTrend = async (userId: string): Promise<ResponseTimeTrend> => {
+    const result = await pool.query<ResponseTimeTrendPoint>(
+        `WITH bounds AS (
+            SELECT DATE_TRUNC(
+                'day', NOW() AT TIME ZONE 'UTC'
+            ) AS today
+        ),
+        days AS (
+            SELECT GENERATE_SERIES(
+                today - INTERVAL '6 days',
+                today,
+                INTERVAL '1 day'
+            ) AS day
+            FROM bounds
+        ),
+        daily_stats AS (
+            SELECT
+                DATE_TRUNC(
+                    'day', cr.checked_at AT TIME ZONE 'UTC'
+                ) AS day,
+                ROUND(AVG(cr.response_time))::float8
+                    AS avg_response_time,
+                COUNT(*)::int AS total_checks
+            FROM check_results cr
+            INNER JOIN monitors m
+                ON cr.monitor_id = m.id
+            CROSS JOIN bounds b
+            WHERE m.user_id = $1
+                AND cr.checked_at >= (
+                    (b.today - INTERVAL '6 days')
+                    AT TIME ZONE 'UTC'
+                )
+                AND cr.checked_at <= NOW()
+            GROUP BY 1
+        )
+        SELECT
+            d.day AT TIME ZONE 'UTC' AS timestamp,
+            s.avg_response_time,
+            COALESCE(s.total_checks, 0) AS total_checks
+        FROM days d
+        LEFT JOIN daily_stats s ON d.day = s.day
+        ORDER BY d.day ASC`,
+        [userId]
+    );
+
+    return {
+        period: "7d",
+        granularity: "day",
+        points: result.rows
+    };
+};
+
+export { getMonitorStats, getPerformanceStats, getIncidentStats, getDashboardSummary, getUptimeTrend, getResponseTimeTrend }
