@@ -1,15 +1,14 @@
-import { useLocation } from "react-router-dom"
-import { ChevronRight, User, Menu } from "lucide-react"
-import { useAuth } from "../context/AuthContext"
+import { useLocation, useNavigate } from "react-router-dom"
+import { ChevronRight, Menu, Plus } from "lucide-react"
 
 const Header = ({ onMenuClick }) => {
     const location = useLocation()
-    const { user } = useAuth()
-
+    const navigate = useNavigate()
     const pageTitles = {
         "/dashboard": "Overview",
-        "/monitors": "Monitors"
-    }
+        "/monitors": "Monitors",
+        "/incidents": "Incidents"
+    };
 
     const pageTitle = pageTitles[location.pathname] || "Workspace"
 
@@ -40,22 +39,16 @@ const Header = ({ onMenuClick }) => {
                 </span>
 
             </div>
-
-            <div className="flex items-center gap-3">
-                <div className="hidden sm:block text-right">
-                    <p className="text-sm font-medium">
-                        {user?.name || "User"}
-                    </p>
-
-                    <p className="text-xs text-neutral-500">
-                        {user?.email}
-                    </p>
-                </div>
-
-                <div className="w-9 h-9 rounded-full bg-[#292929] border border-[#303030] flex items-center justify-center">
-                    <User size={18} className="text-neutral-300" />
-                </div>
-            </div>
+            {location.pathname === "/dashboard" && (
+                <button
+                    type="button"
+                    onClick={() => navigate("/monitors")}
+                    className="flex shrink-0 items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black hover:bg-neutral-200 transition-colors cursor-pointer"
+                >
+                    <Plus size={16} />
+                    Add monitor
+                </button>
+            )}
 
         </header>
     )
