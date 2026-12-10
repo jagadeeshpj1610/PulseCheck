@@ -1,69 +1,44 @@
 # PulseCheck
 
-PulseCheck is an API monitoring platform that tracks the uptime and response time of your APIs and alerts you when they go down.
+PulseCheck is a full-stack API monitoring platform that tracks API availability, response times, uptime, and downtime incidents.
 
-> **Status:** Sprint 1: auth done (register, login, JWT, protected routes). Monitors are next.
+## Features
+
+- JWT-based authentication and authorization
+- API monitor management
+- Automated health checks
+- Concurrent monitoring scheduler
+- Automatic incident detection and resolution
+- Uptime and response time analytics
+- Monitoring and incident history
 
 ## Tech Stack
 
-- **Frontend:** React (Vite)
-- **Backend:** Node.js, Express
+- **Frontend:** React, Vite, Tailwind CSS, Recharts
+- **Backend:** Node.js, Express, TypeScript
 - **Database:** PostgreSQL
-
-## Prerequisites
-
-- Node.js (use the latest LTS) and npm
-- PostgreSQL installed and running
+- **Authentication:** JWT, bcrypt
 
 ## Getting Started
 
-### 1. Clone the repository
+### Clone the repository
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/jagadeeshpj1610/PulseCheck.git
 cd PulseCheck
 ```
 
-### 2. Create the database
-
-Open `psql` and run:
-
-```sql
-CREATE DATABASE pulsecheck;
-```
-
-### 2. Set up the database
-
-```bash
-psql -U postgres -c "CREATE DATABASE pulsecheck;"
-psql -U postgres -d pulsecheck -f server/db/001_create_users_table.sql
-psql -U postgres -d pulsecheck -f server/db002_create_monitors_table.sql
-```
-
-### 3. Run the backend
+### Backend
 
 ```bash
 cd server
 npm install
-```
-
-Create your environment file from the template (PowerShell):
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Fill in the values in `.env`, then start the server:
-
-```bash
 npm run dev
 ```
 
-The API runs on `http://localhost:8000` (or the `PORT` you set).
+Configure the `.env` file and execute the SQL migrations in `server/db/` before starting the backend.
 
-### 4. Run the frontend
-
-In a second terminal:
+### Frontend
 
 ```bash
 cd client
@@ -71,79 +46,12 @@ npm install
 npm run dev
 ```
 
-```bash
-cd client
-npm install
-```
+Configure the frontend environment variables to connect to the backend.
 
-Create the env file (PowerShell):
+## Project Status
 
-```powershell
-Copy-Item .env.example .env
-```
+PulseCheck is a personal portfolio project built to demonstrate software engineering skills. All core functionalities are implemented.
 
-Set `VITE_API_URL=http://localhost:8000`, then:
+## Author
 
-```bash
-npm run dev
-```
-
-The app runs on `http://localhost:5173`.
-
-## Server Environment Variables
-
-Defined in `server/.env` (never commit this file). Use `server/.env.example` as the template.
-
-| Variable         | Description                        |
-| ---------------- | ---------------------------------- |
-| `PORT`           | Port the backend listens on        |
-| `DB_HOST`        | PostgreSQL host (e.g. `localhost`) |
-| `DB_PORT`        | PostgreSQL port (default `5432`)   |
-| `DB_USER`        | PostgreSQL user                    |
-| `DB_PASSWORD`    | PostgreSQL password                |
-| `DB_NAME`        | Database name (`pulsecheck`)       |
-| `JWT_SECRET`     | Reserved for future authentication |
-| `JWT_EXPIRES_IN` | Token lifetime (default `1h`)      |
-
-## Client Environment
-
-| Variable       | Description                                       |
-| -------------- | ------------------------------------------------- |
-| `VITE_API_URL` | Backend base URL (public, never put secrets here) |
-
-## Project Structure
-
-```
-PulseCheck/
-├── client/              React frontend (Vite)
-│   └── src/
-│       ├── components/  ProtectedRoute
-│       ├── context/     AuthContext
-│       ├── pages/       Login, Register, Dashboard
-│       └── services/    api (axios), authService
-└── server/              Express backend
-    ├── config/          Env config and DB connection
-    ├── controllers/
-    ├── db/              SQL migrations
-    ├── middleware/      JWT verification
-    ├── routes/
-    ├── services/
-    ├── validators/
-    └── server.js
-```
-    
-## Scripts
-
-| Location  | Command       | Purpose                           |
-| --------- | ------------- | --------------------------------- |
-| `server/` | `npm run dev` | Start with auto-restart (nodemon) |
-| `server/` | `npm start`   | Start with plain Node             |
-| `client/` | `npm run dev` | Start the Vite dev server         |
-
-## Auth Endpoints
-
-- `POST /auth/register`
-- `POST /auth/login`
-- `GET /auth/me` (requires `Authorization: Bearer <token>`)
-
-Logout is client-side in V1: the client deletes the token.
+Jagadeesh — [GitHub](https://github.com/jagadeeshpj1610)
