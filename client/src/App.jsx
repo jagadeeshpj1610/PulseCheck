@@ -6,6 +6,8 @@ import ProtectedRoute from "./components/ProtectedRoute"
 import { Toaster } from "react-hot-toast"
 import DashboardLayout from "./layouts/DashBoardLayout"
 import Monitors from "./pages/Monitors"
+import MonitorDetails from "./pages/MonitorDeatils";
+import Incidents from "./pages/Incidents"
 
 const App = () => {
   return (
@@ -22,6 +24,8 @@ const App = () => {
         >
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/monitors" element={<Monitors />} />
+          <Route path="/incidents" element={<Incidents />} />
+          <Route path="/monitors/:id" element={<MonitorDetails />} />
         </Route>
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
