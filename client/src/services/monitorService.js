@@ -30,4 +30,21 @@ const updateMonitor = async(id, monitorData) => {
     return response.data
 }
 
+export const getMonitorChecks = async (monitorId, params = {}) => {
+    const response = await api.get(
+        `/monitors/${monitorId}/checks`,
+        { params }
+    );
+
+    return response.data;
+};
+
+export const getMonitorStats = async (monitorId) => {
+    const response = await api.get(
+        `/monitors/${monitorId}/stats`
+    );
+
+    return response.data;
+};
+
 export {getMonitors, getMonitorById, deleteMonitor, toggleMonitorStatus, createMonitor, updateMonitor}

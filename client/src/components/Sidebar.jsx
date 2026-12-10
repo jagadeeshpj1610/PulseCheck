@@ -1,9 +1,9 @@
 
 import { NavLink } from "react-router-dom";
-import { Activity, LayoutDashboard, LogOut, X } from "lucide-react"
 import { useAuth } from "../context/AuthContext";
 import ConfirmDialogue from "./ConfirmDialogue";
 import { useState } from "react";
+import { Activity, LayoutDashboard, LogOut, X, User, TriangleAlert } from "lucide-react";
 
 const navItems = [
     {
@@ -15,12 +15,17 @@ const navItems = [
         name: "Monitors",
         path: "/monitors",
         icon: Activity
-    }
+    },
+    {
+    name: "Incidents",
+    path: "/incidents",
+    icon: TriangleAlert
+}
 ]
 
 
 const SideBar = ({ isOpen, onClose }) => {
-    const { logout } = useAuth()
+    const { user, logout } = useAuth()
     const [showLogoutModal, setShowLogoutModal] = useState(false)
 
     const handleLogout = () => {
@@ -88,6 +93,23 @@ const SideBar = ({ isOpen, onClose }) => {
                 </nav>
 
                 <div className="border-t border-[#303030] p-3">
+                    <div className="flex items-center gap-3 px-3 py-3">
+
+                        <div className="h-10 w-10 shrink-0 rounded-full bg-[#292929] border border-[#303030] flex items-center justify-center">
+                            <User size={18} className="text-neutral-300" />
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium text-neutral-100">
+                                {user?.name || "User"}
+                            </p>
+
+                            <p className="truncate text-xs text-neutral-500">
+                                {user?.email}
+                            </p>
+                        </div>
+
+                    </div>
                     <button
                         type="button"
                         onClick={() => setShowLogoutModal(true)}

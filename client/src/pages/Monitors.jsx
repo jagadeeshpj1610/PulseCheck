@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { getMonitors } from "../services/monitorService";
 import toast from "react-hot-toast";
-import { Activity, PlayCircle, PauseCircle, Plus, Pencil, Trash2,Clock, Play, Pause, LoaderCircle, CircleAlert, RefreshCw } from "lucide-react"
+import { Activity, PlayCircle, PauseCircle, Plus, Pencil, Trash2, Clock, Play, Pause, LoaderCircle, CircleAlert, RefreshCw } from "lucide-react"
 import MonitorModal from "../components/MonitorModal";
 import useMonitorActions from "../hooks/useMonitorActions";
 import ConfirmDialogue from "../components/ConfirmDialogue";
+import { Link } from "react-router-dom";
 
 const Monitors = () => {
     const [monitors, setMonitors] = useState([])
@@ -203,16 +204,19 @@ const Monitors = () => {
                                 <li
                                     key={monitor.id}
                                     className={`grid grid-cols-[auto_minmax(0,1fr)_auto]
-    ${desktopGrid} items-center
-    gap-x-2 gap-y-1 p-3
-    xl:px-5 xl:py-4 xl:gap-4
-    hover:bg-[#202020] transition-colors`}
+                                    ${desktopGrid} items-center
+                                    gap-x-2 gap-y-1 p-3
+                                    xl:px-5 xl:py-4 xl:gap-4
+                                    hover:bg-[#202020] transition-colors`}
                                 >
 
                                     <div className="col-span-2 col-start-1 row-start-1 min-w-0 xl:col-span-1">
-                                        <p className="font-medium text-white truncate">
+                                        <Link
+                                            to={`/monitors/${monitor.id}`}
+                                            className="font-medium text-neutral-100 hover:text-violet-400 transition-colors"
+                                        >
                                             {monitor.name}
-                                        </p>
+                                        </Link>
 
                                         <p
                                             title={monitor.url}
