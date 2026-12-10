@@ -1,6 +1,7 @@
 import { Request, Response } from 'express'
 import { createMonitor, listMonitors, getMonitorById, updateMonitor, deleteMonitor, setMonitorStatus, getMonitorStats } from '../services/monitorServices'
 import { getCheckHistory } from '../services/checkResultService'
+import { off } from 'node:cluster'
 
 const create = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -26,7 +27,10 @@ const create = async (req: Request, res: Response): Promise<void> => {
 
 const list = async (req: Request, res: Response): Promise<void> => {
     try {
-        const monitors = await listMonitors(req.user!.id)
+        const userId = req.user!.id;
+        const limit = req.query.limit !== undefined ? Number(req.query.limit) : undefined
+        const offset = Number(req.query.offset ?? 0)
+        const monitors = await listMonitors(userId, limit, offset)
         res.status(200).json({ success: true, data: monitors })
     } catch (error) {
         const e = error as Error
