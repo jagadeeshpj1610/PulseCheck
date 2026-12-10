@@ -121,3 +121,12 @@ export interface ResponseTimeTrend {
     granularity: "day";
     points: ResponseTimeTrendPoint[];
 }
+
+export interface MonitorPerformanceStats {
+    uptime_percentage: number | null;
+    avg_response_time: number | null;
+    total_checks: number;
+    successful_checks: number;
+    failed_checks: number;
+    period: "24h";
+}
