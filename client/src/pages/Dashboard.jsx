@@ -1,11 +1,14 @@
-import { Plus, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import {  Loader2 } from "lucide-react";
 import useDashboard from "../hooks/useDashboard";
+import OverviewStats from "../components/dashboard/OveriewStats";
+import UptimeChart from "../components/dashboard/UptimeChart";
+import ResponseTimeChart from "../components/dashboard/ResponseTimeChart";
+import MonitorHealth from "../components/dashboard/MonitorHealth";
+import RecentIncidents from "../components/dashboard/RecentIncidents";
 
 const Dashboard = () => {
-    const navigate = useNavigate();
 
-    const { summary, uptimeTrend, responseTimeTrend, loading, error, fetchDashboard } = useDashboard();
+    const { summary, uptimeTrend, responseTimeTrend, loading, error, fetchDashboard, recentIncidents } = useDashboard();
 
     if (loading) {
         return (
@@ -33,43 +36,36 @@ const Dashboard = () => {
     }
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-4">
 
-            {/* Page heading */}
-            <div className="flex items-center justify-between gap-4">
-                <h1 className="text-2xl font-semibold text-neutral-100">
-                    Overview
-                </h1>
-
-                <button
-                    onClick={() => navigate("/monitors")}
-                    className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black hover:bg-neutral-200"
-                >
-                    <Plus size={16} />
-                    Add monitor
-                </button>
-            </div>
-
-            {/* Overview statistics */}
             <section>
-                {/* OverviewStats */}
+                <section>
+                    <OverviewStats
+                        monitors={summary.monitors}
+                        incidents={summary.incidents}
+                    />
+                </section>
             </section>
 
-            {/* Performance charts */}
-            <section className="grid grid-cols-1 gap-6 border-t border-neutral-800 pt-6 xl:grid-cols-2">
+            <section className="grid grid-cols-1 gap-4 border-t border-neutral-800 pt-4 xl:grid-cols-2">
 
-                {/* UptimeChart */}
+                <UptimeChart
+                    uptime={summary.performance.uptime_percentage}
+                    trend={uptimeTrend}
+                />
 
-                {/* ResponseTimeChart */}
+                <ResponseTimeChart
+                    responseTime={summary.performance.avg_response_time}
+                    trend={responseTimeTrend}
+                />
 
             </section>
 
-            {/* Health and incidents */}
-            <section className="grid grid-cols-1 gap-6 border-t border-neutral-800 pt-6 xl:grid-cols-2">
+            <section className="grid grid-cols-1 gap-4 border-t border-neutral-800 pt-4 xl:grid-cols-2">
 
-                {/* MonitorHealth */}
+                <MonitorHealth monitors={summary.monitors} />
 
-                {/* RecentIncidents */}
+                <RecentIncidents incidents={recentIncidents} />
 
             </section>
 
