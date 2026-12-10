@@ -14,7 +14,7 @@ const createMonitor = async (userId: string, data: CreateMonitorInput): Promise<
 
 const listMonitors = async (userId: string, limit: number, offset: number): Promise<Monitor[]> => {
     const result = await pool.query<Monitor>(
-        `SELECT * FROM monitors WHERE user_id = $1 ORDER BY created_at DESC id DESC LIMIT $2 OFFSET $S3`, [userId, limit ?? null, offset]
+        `SELECT * FROM monitors WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3`, [userId, limit ?? null, offset]
     )
     return result.rows
 }

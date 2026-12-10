@@ -1,11 +1,14 @@
 import { useState, useEffect } from "react";
 import { getMonitors } from "../services/monitorService";
 import toast from "react-hot-toast";
-import { Activity, PlayCircle, PauseCircle, Plus, Pencil, Trash2, Clock, Play, Pause, LoaderCircle, CircleAlert, RefreshCw } from "lucide-react"
+import { Activity, PlayCircle, PauseCircle, Plus, Pencil, ChevronLeft, ChevronRight, Trash2, Clock, Play, Pause, LoaderCircle, CircleAlert, RefreshCw } from "lucide-react"
 import MonitorModal from "../components/MonitorModal";
 import useMonitorActions from "../hooks/useMonitorActions";
 import ConfirmDialogue from "../components/ConfirmDialogue";
+import { getDashboardSummary } from "../services/dashboardService";
 import { Link } from "react-router-dom";
+
+const PAGE_SIZE = 20;
 
 const Monitors = () => {
     const [monitors, setMonitors] = useState([])
@@ -13,35 +16,55 @@ const Monitors = () => {
     const [error, setError] = useState("")
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [selectedMonitor, setSelectedMonitor] = useState(null)
+    const [page, setPage] = useState(1);
+    const [hasNextPage, setHasNextPage] = useState(false);
+    const [monitorStats, setMonitorStats] = useState(null);
 
     const fetchMonitors = async () => {
-        setLoading(true)
-        setError("")
+        setLoading(true);
+        setError("");
+
         try {
-            const response = await getMonitors()
-            setMonitors(response.data)
+            const [monitorsRes, summaryRes] = await Promise.all([
+                getMonitors({
+                    limit: PAGE_SIZE + 1,
+                    offset: (page - 1) * PAGE_SIZE
+                }),
+                getDashboardSummary()
+            ]);
+
+            const data = monitorsRes.data;
+
+            if (data.length === 0 && page > 1) {
+                setPage(page - 1);
+                return;
+            }
+
+            setMonitors(data.slice(0, PAGE_SIZE));
+            setHasNextPage(data.length > PAGE_SIZE);
+            setMonitorStats(summaryRes.data.monitors);
+
         } catch (error) {
-            const message = error.response?.data?.message || "Failed to fetch monitors"
-            setError(message)
-            toast.error(message)
+            const message =
+                error.response?.data?.message ||
+                "Failed to fetch monitors";
+
+            setError(message);
+            toast.error(message);
+
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    };
 
     useEffect(() => {
         fetchMonitors()
-    }, [])
+    }, [page])
 
     const { togglingId, handleToggleStatus, monitorToDelete, deleting, handleDeleteClick, handleConfirmDelete, handleCancelDelete } = useMonitorActions(fetchMonitors)
-
-    const totalMonitors = monitors.length
-
-    const activeMonitors = monitors.filter(
-        (monitor) => monitor.is_active
-    ).length
-
-    const pausedMonitors = totalMonitors - activeMonitors
+    const totalMonitors = monitorStats?.total ?? 0;
+    const activeMonitors = monitorStats?.active ?? 0;
+    const pausedMonitors = monitorStats?.paused ?? 0;
     const stats = [
         {
             label: "Total monitors",
@@ -305,6 +328,46 @@ const Monitors = () => {
                                     </div>
                                 </li>
                             ))}
+                            <div className="flex items-center justify-between gap-3 border-t border-[#303030] px-4 py-3">
+
+                                <p className="text-xs sm:text-sm text-neutral-400">
+                                    Showing {(page - 1) * PAGE_SIZE + 1}
+                                    {"–"}
+                                    {(page - 1) * PAGE_SIZE + monitors.length}
+                                </p>
+
+                                <div className="flex items-center gap-2">
+
+                                    <button
+                                        type="button"
+                                        aria-label="Previous page"
+                                        disabled={page === 1 || loading || deleting || togglingId !== null}
+                                        onClick={() => setPage(prev => prev - 1)}
+                                        className="rounded-lg border border-neutral-700 p-2
+            hover:bg-neutral-800 cursor-pointer
+            disabled:opacity-40 disabled:cursor-not-allowed"
+                                    >
+                                        <ChevronLeft size={16} />
+                                    </button>
+
+                                    <span className="text-sm text-neutral-400">
+                                        Page {page}
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        aria-label="Next page"
+                                        disabled={!hasNextPage || loading || deleting || togglingId !== null}
+                                        onClick={() => setPage(prev => prev + 1)}
+                                        className="rounded-lg border border-neutral-700 p-2
+            hover:bg-neutral-800 cursor-pointer
+            disabled:opacity-40 disabled:cursor-not-allowed"
+                                    >
+                                        <ChevronRight size={16} />
+                                    </button>
+
+                                </div>
+                            </div>
                         </ul>
                     </div>
                 )}
