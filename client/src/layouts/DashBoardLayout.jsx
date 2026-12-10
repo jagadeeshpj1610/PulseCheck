@@ -13,18 +13,18 @@ const DashboardLayout = () => {
         setIsSideBarOpen(false)
     }
     return (
-        <div className="min-h-screen flex bg-[#101010] text-white">
+        <div className="h-dvh flex overflow-hidden bg-[#101010] text-white">
 
             <SideBar
                 isOpen={isSidebarOpen}
                 onClose={handleCloseSidebar}
             />
 
-            <div className="flex flex-1 flex-col min-w-0">
+            <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
 
                 <Header onMenuClick={handleOpenSidebar} />
 
-                <main className="flex-1 min-w-0 p-4 md:p-6">
+                <main className="flex-1 min-h-0 min-w-0 overflow-y-auto p-4">
                     <Outlet />
                 </main>
 
