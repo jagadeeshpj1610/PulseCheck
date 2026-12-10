@@ -136,4 +136,45 @@ const validateCheckHistoryQuery = (
     next()
 }
 
-export { validateMonitorId, validateCreateMonitor, validateUpdateMonitor, validateCheckHistoryQuery }
+const validateMonitorQuery = (
+    req: Request,
+    res: Response,
+    next: NextFunction
+): void => {
+    const { limit, offset } = req.query;
+
+    if (
+        limit !== undefined &&
+        (
+            typeof limit !== "string" ||
+            !/^\d+$/.test(limit) ||
+            Number(limit) < 1 ||
+            Number(limit) > 100
+        )
+    ) {
+        res.status(400).json({
+            success: false,
+            message: "Limit must be an integer between 1 and 100"
+        });
+        return;
+    }
+
+    if (
+        offset !== undefined &&
+        (
+            typeof offset !== "string" ||
+            !/^\d+$/.test(offset) ||
+            !Number.isSafeInteger(Number(offset))
+        )
+    ) {
+        res.status(400).json({
+            success: false,
+            message: "Offset must be a non-negative integer"
+        });
+        return;
+    }
+
+    next();
+};
+
+export { validateMonitorId, validateCreateMonitor, validateUpdateMonitor, validateCheckHistoryQuery , validateMonitorQuery}

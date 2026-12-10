@@ -1,9 +1,9 @@
 import api from "./api";
 
-const getMonitors = async() => {
-    const response = await api.get('/monitors')
-    return response.data
-}
+const getMonitors = async (params = {}) => {
+    const response = await api.get("/monitors", { params });
+    return response.data;
+};
 
 const getMonitorById = async(id) => {
     const response = await api.get(`/monitors/${id}`)
