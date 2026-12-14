@@ -3,3 +3,4 @@ node_modules
 .envare.example
 dist/
 .env.docker
+.env.backend.docker
