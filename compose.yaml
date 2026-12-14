@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: pulsecheck-db
+    env_file:
+      - ./server/.env.docker
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./server/db:/docker-entrypoint-initdb.d:ro
+    networks:
+      - pulsecheck-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./server
+    image: pulsecheck-backend:1.0
+    container_name: pulsecheck-backend
+    env_file:
+      - ./server/.env.backend.docker
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - pulsecheck-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./client
+    image: pulsecheck-frontend:1.0
+    container_name: pulsecheck-frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
+    networks:
+      - pulsecheck-network
+    restart: unless-stopped
+
+networks:
+  pulsecheck-network:
+    driver: bridge
+
+volumes:
+  db-data:
+    external: true
+    name: pulsecheck-db-data
